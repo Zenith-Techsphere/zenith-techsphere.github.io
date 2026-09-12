@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage only the public GitHub Pages files."""
 
+import hashlib
 import os
 import shutil
 import stat
@@ -20,10 +21,23 @@ ROOT_FILES = (
     "zenith-logo.svg",
 )
 AXIOM_FILES = ("index.html", "axiom.css")
+AXIOM_DOWNLOADS = Path("downloads")
+AXIOM_DOWNLOAD_FILES = ("axiom-research.exe",)
+AXIOM_RESEARCH_SIZE = 17_113_600
+AXIOM_RESEARCH_SHA256 = "4856b61c93c03308ef5fc356a33a49c0642d091d278306fa3ff10f0f55c5cad3"
 IMAGE_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
 
 
-# New public pages/assets must be added here deliberately; binaries stay private.
+def verify_axiom_research_binary(path: Path) -> None:
+    if path.stat().st_size != AXIOM_RESEARCH_SIZE:
+        raise RuntimeError("Unexpected Axiom Research executable size")
+
+    with path.open("rb") as binary:
+        digest = hashlib.file_digest(binary, "sha256").hexdigest()
+    if digest != AXIOM_RESEARCH_SHA256:
+        raise RuntimeError("Unexpected Axiom Research executable checksum")
+
+
 def require_regular_file(root: Path, relative: Path) -> Path:
     source = root
     for part in relative.parts:
@@ -77,10 +91,24 @@ def main() -> None:
 
         axiom = require_directory(root, Path("axiom"))
         axiom_entries = {entry.name for entry in axiom.iterdir()}
-        if axiom_entries != set(AXIOM_FILES):
-            raise RuntimeError("axiom/ must contain only index.html and axiom.css")
+        expected_axiom_entries = {*AXIOM_FILES, AXIOM_DOWNLOADS.name}
+        if axiom_entries != expected_axiom_entries:
+            raise RuntimeError(
+                "axiom/ must contain only index.html, axiom.css, and downloads/"
+            )
         for name in AXIOM_FILES:
             copy_file(root, stage, Path("axiom") / name)
+
+        downloads = require_directory(root, Path("axiom") / AXIOM_DOWNLOADS)
+        download_entries = {entry.name for entry in downloads.iterdir()}
+        if download_entries != set(AXIOM_DOWNLOAD_FILES):
+            raise RuntimeError(
+                "axiom/downloads/ must contain only axiom-research.exe"
+            )
+        for name in AXIOM_DOWNLOAD_FILES:
+            relative = Path("axiom") / AXIOM_DOWNLOADS / name
+            copy_file(root, stage, relative)
+            verify_axiom_research_binary(stage / relative)
 
         logo = require_directory(root, Path("logo"))
         logo_entries = sorted(logo.iterdir(), key=lambda entry: entry.name)

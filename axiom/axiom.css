@@ -1,4 +1,4 @@
-/* Axiom Research evaluation page — scoped overrides on /styles.css */
+/* Axiom Research download page — scoped overrides on /styles.css */
 
 .axiom-page {
   background: var(--white);
@@ -16,6 +16,13 @@
 }
 
 .axiom-breadcrumb {
+  position: static;
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
   margin: 0 0 1.75rem;
 }
 
@@ -48,7 +55,7 @@
 .axiom-breadcrumb a:focus-visible,
 .axiom-toc a:focus-visible,
 .axiom-faq summary:focus-visible,
-.axiom-request a:focus-visible,
+.axiom-download a:focus-visible,
 .axiom-verify a:focus-visible,
 .axiom-code:focus-visible {
   outline: 2px solid var(--blue-mid);
@@ -126,6 +133,7 @@
 
 .axiom-section {
   padding: 5rem 2rem;
+  scroll-margin-top: 130px;
 }
 
 .axiom-section-alt {
@@ -230,11 +238,13 @@
   background: var(--white);
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
+  min-width: 0;
   gap: 0;
 }
 
 .axiom-meta-list {
   padding: 1.6rem 1.6rem 1.75rem;
+  min-width: 0;
   border-right: 1px solid var(--border);
 }
 
@@ -290,6 +300,7 @@
 
 .axiom-verify {
   padding: 1.6rem 1.5rem 1.75rem;
+  min-width: 0;
   background: var(--off-white);
 }
 
@@ -321,7 +332,7 @@
 
 .axiom-verify-list li,
 .axiom-fineprint,
-.axiom-request-fallback {
+.axiom-download-help {
   font-size: 0.84rem;
   font-weight: 300;
   line-height: 1.7;
@@ -332,14 +343,14 @@
   margin: 0;
 }
 
-.axiom-request-panel {
+.axiom-download-panel {
   margin-top: 2.25rem;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 1rem;
 }
 
-.axiom-request-steps {
+.axiom-download-steps {
   margin: 0;
   padding: 1.5rem 1.5rem 1.5rem 2.2rem;
   border: 1px solid var(--border);
@@ -348,14 +359,14 @@
   gap: 0.85rem;
 }
 
-.axiom-request-steps li {
+.axiom-download-steps li {
   font-size: 0.9rem;
   font-weight: 300;
   line-height: 1.7;
   color: var(--text-mid);
 }
 
-.axiom-request-actions {
+.axiom-download-actions {
   border: 1px solid var(--border);
   background: var(--navy);
   color: rgba(255, 255, 255, 0.78);
@@ -366,22 +377,22 @@
   justify-content: center;
 }
 
-.axiom-request-actions .btn-primary {
+.axiom-download-actions .btn-primary {
   background: var(--accent);
   color: var(--navy);
   align-self: flex-start;
 }
 
-.axiom-request-actions .btn-primary:hover {
+.axiom-download-actions .btn-primary:hover {
   background: #d8bc88;
 }
 
-.axiom-request-actions .axiom-request-fallback,
-.axiom-request-actions .axiom-fineprint {
+.axiom-download-actions .axiom-download-help,
+.axiom-download-actions .axiom-fineprint {
   color: rgba(255, 255, 255, 0.72);
 }
 
-.axiom-request-actions a {
+.axiom-download-actions a {
   color: var(--accent);
 }
 
@@ -434,7 +445,7 @@
   .axiom-flow,
   .axiom-detail-grid,
   .axiom-integrity-panel,
-  .axiom-request-panel {
+.axiom-download-panel {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -465,7 +476,7 @@
   .axiom-flow,
   .axiom-detail-grid,
   .axiom-integrity-panel,
-  .axiom-request-panel,
+  .axiom-download-panel,
   .axiom-meta-list > div {
     grid-template-columns: 1fr;
   }
@@ -474,7 +485,7 @@
     font-size: 0.68rem;
   }
 
-  .axiom-request-actions .btn-primary {
+  .axiom-download-actions .btn-primary {
     width: 100%;
     justify-content: center;
   }
