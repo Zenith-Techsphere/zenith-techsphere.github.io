@@ -1,0 +1,481 @@
+/* Axiom Research evaluation page — scoped overrides on /styles.css */
+
+.axiom-page {
+  background: var(--white);
+}
+
+.axiom-hero {
+  padding: 110px 2rem 3.5rem;
+  background:
+    linear-gradient(180deg, var(--off-white) 0%, var(--white) 72%);
+  border-bottom: 1px solid var(--border);
+}
+
+.axiom-hero-inner {
+  max-width: 860px;
+}
+
+.axiom-breadcrumb {
+  margin: 0 0 1.75rem;
+}
+
+.axiom-breadcrumb ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.55rem;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+.axiom-breadcrumb li:not(:last-child)::after {
+  content: "/";
+  margin-left: 0.55rem;
+  color: var(--border);
+}
+
+.axiom-breadcrumb a {
+  color: var(--text-mid);
+  text-decoration: none;
+}
+
+.axiom-breadcrumb a:hover,
+.axiom-breadcrumb a:focus-visible {
+  color: var(--navy);
+}
+
+.axiom-breadcrumb a:focus-visible,
+.axiom-toc a:focus-visible,
+.axiom-faq summary:focus-visible,
+.axiom-request a:focus-visible,
+.axiom-verify a:focus-visible,
+.axiom-code:focus-visible {
+  outline: 2px solid var(--blue-mid);
+  outline-offset: 3px;
+}
+
+.axiom-hero h1 {
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 1.4rem;
+}
+
+.axiom-hero h1 em {
+  font-style: italic;
+  color: var(--accent-dark);
+}
+
+.axiom-labels {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 2rem;
+}
+
+.axiom-labels li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.axiom-lede-note {
+  margin-top: 1.75rem;
+  max-width: 720px;
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.axiom-toc-band {
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  position: sticky;
+  top: 64px;
+  z-index: 50;
+}
+
+.axiom-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  padding: 0.85rem 2rem;
+}
+
+.axiom-toc a {
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  text-decoration: none;
+}
+
+.axiom-toc a:hover {
+  color: var(--navy);
+}
+
+.axiom-section {
+  padding: 5rem 2rem;
+}
+
+.axiom-section-alt {
+  background: var(--off-white);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.axiom-flow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2.5rem 0 2rem;
+}
+
+.axiom-flow-step {
+  border: 1px solid var(--border);
+  background: var(--white);
+  padding: 1.35rem 1.2rem 1.45rem;
+  min-height: 100%;
+}
+
+.axiom-flow-num {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--blue-light);
+  margin-bottom: 0.85rem;
+}
+
+.axiom-flow-step h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 0.65rem;
+}
+
+.axiom-flow-step p {
+  font-size: 0.875rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.axiom-callout {
+  border-left: 3px solid var(--accent);
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.35rem 1.5rem;
+  max-width: 820px;
+}
+
+.axiom-callout h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 0.55rem;
+}
+
+.axiom-callout p {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.axiom-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.axiom-detail-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 1.4rem 1.3rem 1.5rem;
+}
+
+.axiom-detail-card h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 0.7rem;
+}
+
+.axiom-detail-card p {
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.axiom-integrity-panel {
+  margin-top: 2.25rem;
+  border: 1px solid var(--border);
+  background: var(--white);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0;
+}
+
+.axiom-meta-list {
+  padding: 1.6rem 1.6rem 1.75rem;
+  border-right: 1px solid var(--border);
+}
+
+.axiom-meta-list > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) 1fr;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.axiom-meta-list > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.axiom-meta-list > div:first-child {
+  padding-top: 0;
+}
+
+.axiom-meta-list dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+.axiom-meta-list dd {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--navy);
+  word-break: break-word;
+}
+
+.axiom-meta-note {
+  display: inline;
+  color: var(--text-mid);
+  font-size: 0.82rem;
+}
+
+.axiom-hash {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--navy);
+  background: var(--blue-light);
+  padding: 0.35rem 0.5rem;
+  border-radius: 3px;
+}
+
+.axiom-verify {
+  padding: 1.6rem 1.5rem 1.75rem;
+  background: var(--off-white);
+}
+
+.axiom-verify h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 0.85rem;
+}
+
+.axiom-code {
+  margin: 0 0 1.1rem;
+  padding: 0.95rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  background: var(--white);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--navy);
+}
+
+.axiom-verify-list {
+  margin: 0 0 1rem 1.1rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.axiom-verify-list li,
+.axiom-fineprint,
+.axiom-request-fallback {
+  font-size: 0.84rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.axiom-fineprint {
+  margin: 0;
+}
+
+.axiom-request-panel {
+  margin-top: 2.25rem;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1rem;
+}
+
+.axiom-request-steps {
+  margin: 0;
+  padding: 1.5rem 1.5rem 1.5rem 2.2rem;
+  border: 1px solid var(--border);
+  background: var(--white);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.axiom-request-steps li {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.axiom-request-actions {
+  border: 1px solid var(--border);
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 1.6rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.axiom-request-actions .btn-primary {
+  background: var(--accent);
+  color: var(--navy);
+  align-self: flex-start;
+}
+
+.axiom-request-actions .btn-primary:hover {
+  background: #d8bc88;
+}
+
+.axiom-request-actions .axiom-request-fallback,
+.axiom-request-actions .axiom-fineprint {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.axiom-request-actions a {
+  color: var(--accent);
+}
+
+.axiom-faq {
+  margin-top: 2rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 860px;
+}
+
+.axiom-faq details {
+  border: 1px solid var(--border);
+  background: var(--white);
+  padding: 0;
+}
+
+.axiom-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 1rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.axiom-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.axiom-faq summary::after {
+  content: "+";
+  float: right;
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.axiom-faq details[open] summary::after {
+  content: "–";
+}
+
+.axiom-faq details p {
+  padding: 0 1.2rem 1.15rem;
+  font-size: 0.88rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+@media (max-width: 960px) {
+  .axiom-flow,
+  .axiom-detail-grid,
+  .axiom-integrity-panel,
+  .axiom-request-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .axiom-meta-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 768px) {
+  .axiom-hero {
+    padding: 100px 1.25rem 2.75rem;
+  }
+
+  .axiom-section {
+    padding: 4.25rem 1.25rem;
+  }
+
+  .axiom-toc {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .axiom-toc-band {
+    position: static;
+  }
+
+  .axiom-flow,
+  .axiom-detail-grid,
+  .axiom-integrity-panel,
+  .axiom-request-panel,
+  .axiom-meta-list > div {
+    grid-template-columns: 1fr;
+  }
+
+  .axiom-labels li {
+    font-size: 0.68rem;
+  }
+
+  .axiom-request-actions .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
