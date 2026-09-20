@@ -2,6 +2,7 @@
 """Stage only the public GitHub Pages files."""
 
 import hashlib
+import json
 import os
 import shutil
 import stat
@@ -26,6 +27,12 @@ AXIOM_DOWNLOAD_FILES = ("axiom-research.exe",)
 AXIOM_RESEARCH_SIZE = 17_113_600
 AXIOM_RESEARCH_SHA256 = "4856b61c93c03308ef5fc356a33a49c0642d091d278306fa3ff10f0f55c5cad3"
 IMAGE_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
+GROWTH_STATIC_FILES = {
+    Path("growth-platform/public/offer.html"): Path("solutions/whatsapp-crm-workflow/index.html"),
+    Path("growth-platform/public/privacy.html"): Path("privacy/index.html"),
+    Path("growth-platform/public/offer.css"): Path("growth/offer.css"),
+    Path("growth-platform/public/offer.js"): Path("growth/offer.js"),
+}
 
 
 def verify_axiom_research_binary(path: Path) -> None:
@@ -88,6 +95,28 @@ def main() -> None:
     try:
         for name in ROOT_FILES:
             copy_file(root, stage, Path(name))
+
+        for source_relative, destination_relative in GROWTH_STATIC_FILES.items():
+            source = require_regular_file(root, source_relative)
+            destination = stage / destination_relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+
+        api_origin = os.environ.get(
+            "ZENITH_GROWTH_API_ORIGIN", "https://automation.zenith-techsphere.com"
+        ).rstrip("/")
+        if not api_origin.startswith("https://"):
+            raise RuntimeError("ZENITH_GROWTH_API_ORIGIN must be an HTTPS origin")
+        growth_config = {
+            "apiOrigin": api_origin,
+            "turnstileSiteKey": os.environ.get("ZENITH_TURNSTILE_SITE_KEY", ""),
+        }
+        (stage / "growth" / "growth-config.js").write_text(
+            "window.ZENITH_GROWTH_CONFIG = Object.freeze("
+            + json.dumps(growth_config, separators=(",", ":"))
+            + ");\n",
+            encoding="utf-8",
+        )
 
         axiom = require_directory(root, Path("axiom"))
         axiom_entries = {entry.name for entry in axiom.iterdir()}

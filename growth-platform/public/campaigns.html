@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organic Campaigns · Zenith Growth Platform</title>
+  <meta name="description" content="Plan and measure Zenith's human-controlled organic acquisition campaign.">
+  <link rel="stylesheet" href="/campaigns.css">
+  <script src="/auth-client.js" defer></script>
+  <script src="/campaigns.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to campaign operations</a>
+  <header class="topbar">
+    <a class="brand" href="/campaigns/"><span class="brand-mark">Z</span><span><strong>Zenith Growth</strong><small>Campaign operations</small></span></a>
+    <nav><a href="/crm/">Leads</a><a aria-current="page" href="/campaigns/">Campaigns</a><a href="/">Budget</a><a href="/solutions/whatsapp-crm-workflow/">Landing page</a><button data-logout type="button">Sign out</button></nav>
+  </header>
+
+  <main id="main">
+    <section class="campaign-heading">
+      <div><p class="eyebrow">Client Zero · Organic acquisition</p><h1 id="campaign-name">Loading campaign…</h1><p id="campaign-objective"></p></div>
+      <div class="campaign-state"><select id="campaign-select" aria-label="Campaign"></select><span id="campaign-status">—</span><strong id="campaign-period">—</strong><small>Human-controlled publishing only</small></div>
+    </section>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section class="safety-strip" aria-label="Campaign safety controls">
+      <div><span>Media budget</span><strong id="media-budget">₹0</strong></div>
+      <div><span>Actual media spend</span><strong id="media-spend">₹0</strong></div>
+      <div><span>Campaign type</span><strong id="campaign-type">Organic</strong></div>
+      <p>No social publishing, direct message, email, WhatsApp message or advertising action is automated.</p>
+    </section>
+
+    <section class="metric-grid" aria-label="Campaign business outcomes">
+      <article><span>Distributions</span><strong id="metric-distributions">0</strong></article>
+      <article><span>First-party visits</span><strong id="metric-visits">0</strong></article>
+      <article><span>Form starts</span><strong id="metric-form-starts">0</strong></article>
+      <article><span>Form submissions</span><strong id="metric-form-submissions">0</strong></article>
+      <article><span>Leads</span><strong id="metric-leads">0</strong></article>
+      <article><span>Qualified</span><strong id="metric-qualified">0</strong></article>
+      <article><span>Meetings</span><strong id="metric-meetings">0</strong></article>
+      <article><span>Proposals</span><strong id="metric-proposals">0</strong></article>
+      <article><span>Won</span><strong id="metric-wins">0</strong></article>
+      <article><span>Revenue</span><strong id="metric-revenue">₹0</strong></article>
+    </section>
+
+    <section class="secondary-metrics">
+      <span><strong id="pieces-created">0</strong> pieces created</span>
+      <span><strong id="pieces-published">0</strong> pieces published</span>
+      <span><strong id="effort-hours">0</strong> hours recorded</span>
+    </section>
+
+    <section class="panel schedule-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Operating view</p><h2>This week</h2></div><span id="week-period"></span></div>
+      <div id="week-metrics" class="secondary-metrics"></div>
+    </section>
+
+    <section class="workspace">
+      <article class="asset-panel panel">
+        <div class="panel-heading"><div><p class="eyebrow">30-day plan</p><h2>Content assets</h2></div><select id="asset-filter" aria-label="Filter content"><option value="">All assets</option><option value="draft">Draft</option><option value="approved">Approved</option><option value="published">Published</option><option value="retired">Retired</option></select></div>
+        <div id="asset-list" class="asset-list"></div>
+      </article>
+
+      <aside class="asset-detail panel">
+        <div id="asset-placeholder" class="placeholder"><span>↗</span><h2>Open a content asset</h2><p>Review publish-ready copy, approve it manually and generate a tagged landing-page link.</p></div>
+        <div id="asset-content" hidden>
+          <div class="detail-heading"><div><p id="asset-meta" class="eyebrow"></p><h2 id="asset-title"></h2></div><span id="asset-status" class="badge"></span></div>
+          <p id="asset-hook" class="asset-hook"></p>
+          <pre id="asset-copy" class="asset-copy"></pre>
+          <div class="action-row">
+            <button id="copy-content" type="button">Copy publish-ready content</button>
+            <button id="advance-status" class="secondary" type="button"></button>
+          </div>
+
+          <section class="tool-section">
+            <h3>Edit draft content</h3>
+            <p class="tool-help">Saving edits returns approved content to draft. Published and retired assets stay immutable.</p>
+            <form id="asset-edit-form">
+              <label>Title<input name="title" required maxlength="240"></label>
+              <label>Hook<textarea name="hook" required maxlength="1000" rows="3"></textarea></label>
+              <label>Body<textarea name="body" required maxlength="10000" rows="10"></textarea></label>
+              <label>CTA<textarea name="cta" required maxlength="1000" rows="2"></textarea></label>
+              <label>Platform<input name="intendedPlatform" required maxlength="120"></label>
+              <button type="submit">Save as draft</button>
+            </form>
+          </section>
+
+          <section class="tool-section">
+            <h3>Tracked landing-page link</h3>
+            <div class="two-column"><label>Source<select id="link-source"><option value="linkedin">LinkedIn</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="referral">Referral</option></select></label><label>Channel<select id="link-medium"><option value="organic_social">Organic social</option><option value="community">Community</option><option value="direct_outreach">Direct outreach</option><option value="referral">Referral</option><option value="organic_search">Organic search</option></select></label></div>
+            <button id="generate-link" class="secondary" type="button">Generate tagged link</button>
+            <div id="generated-link-wrap" class="generated-link" hidden><code id="generated-link"></code><button id="copy-link" type="button">Copy link</button></div>
+          </section>
+
+          <section class="tool-section">
+            <h3>Record manual distribution</h3>
+            <p class="tool-help">First publish the content yourself, then record where it appeared. This form never posts externally.</p>
+            <form id="distribution-form">
+              <div class="two-column"><label>Platform<input name="platform" required maxlength="100" placeholder="LinkedIn"></label><label>Channel<select name="channelCode" required><option value="organic_social">Organic social</option><option value="community">Community</option><option value="direct_outreach">Direct outreach</option><option value="referral">Referral</option><option value="organic_search">Organic search</option></select></label></div>
+              <div class="two-column"><label>Source<input name="source" required maxlength="100" placeholder="linkedin"></label><label>Distribution type<input name="distributionType" required maxlength="100" placeholder="founder_post"></label></div>
+              <label>Published URL<input name="publicationUrl" type="url" maxlength="1000" placeholder="https://..."></label>
+              <label>Account/profile<input name="accountProfile" maxlength="200" placeholder="Founder LinkedIn"></label>
+              <div class="metric-inputs"><label>Impressions<input name="impressions" type="number" min="0"></label><label>Engagements<input name="engagements" type="number" min="0"></label><label>Clicks<input name="clicks" type="number" min="0"></label><label>Visits<input name="landingPageVisits" type="number" min="0"></label></div>
+              <label>Notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+              <button type="submit">Record distribution</button>
+            </form>
+          </section>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel schedule-panel">
+      <div class="panel-heading"><div><p class="eyebrow">First-week launch</p><h2>7-day operating sequence</h2></div><span>Organic · manually executed</span></div>
+      <div id="week-one-list" class="plan-list"></div>
+    </section>
+
+    <section class="panel schedule-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Calendar</p><h2>Distribution plan</h2></div><span id="plan-count"></span></div>
+      <div id="plan-list" class="plan-list"></div>
+    </section>
+
+    <section class="panel distribution-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Manual history</p><h2>Recorded distributions</h2></div></div>
+      <div class="table-wrap"><table><thead><tr><th>When / platform</th><th>Asset</th><th>Publication</th><th>Visits</th><th>Leads</th></tr></thead><tbody id="distribution-rows"></tbody></table><div id="no-distributions" class="empty">No manual distributions recorded yet.</div></div>
+    </section>
+
+    <section class="operations-grid">
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">True acquisition cost</p><h2>Record effort</h2></div></div>
+        <form id="effort-form" class="compact-form">
+          <label>Activity type<input name="activityType" required maxlength="100" placeholder="Content writing"></label>
+          <div class="two-column"><label>Minutes<input name="minutesSpent" type="number" min="1" max="1440" required></label><label>Person<input name="person" required maxlength="160" placeholder="Founder"></label></div>
+          <label>Notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+          <button type="submit">Record effort</button>
+        </form>
+        <div id="effort-list" class="record-list"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">Human-controlled</p><h2>Direct outreach</h2></div></div>
+        <form id="outreach-form" class="compact-form">
+          <label>Prospect/business<input name="prospectBusiness" required maxlength="200"></label>
+          <label>Why relevant<textarea name="relevanceReason" required maxlength="1000" rows="2"></textarea></label>
+          <label>Source<input name="source" required maxlength="100" placeholder="existing_network"></label>
+          <label>Proposed one-to-one message<textarea name="outreachMessage" maxlength="3000" rows="4"></textarea></label>
+          <label>Next step<input name="nextStep" maxlength="1000" placeholder="Ask whether a 20-minute workflow review is useful"></label>
+          <label>Next follow-up<input name="nextFollowUpAt" type="datetime-local"></label>
+          <button type="submit">Add identified prospect</button>
+        </form>
+        <div id="outreach-list" class="record-list"></div>
+      </article>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Business funnel</p><h2>Attributed leads</h2></div><a href="/crm/">Open full CRM</a></div>
+      <div class="table-wrap"><table><thead><tr><th>Lead</th><th>Channel</th><th>Content</th><th>Qualification</th><th>Stage</th></tr></thead><tbody id="campaign-leads"></tbody></table><div id="no-campaign-leads" class="empty">No attributed leads yet. Use a generated link for test submissions.</div></div>
+    </section>
+  </main>
+</body>
+</html>

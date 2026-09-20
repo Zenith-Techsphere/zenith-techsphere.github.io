@@ -1,0 +1,17 @@
+[Unit]
+Description=Zenith Growth Platform
+Requires=docker.service
+After=docker.service network-online.target mnt-zenith\x2dgrowth.mount
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/zenith-growth/runtime.env
+ExecStartPre=-/usr/bin/docker rm zenith-growth
+ExecStart=/usr/bin/docker run --name zenith-growth --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=32m --mount type=bind,src=/mnt/zenith-growth/data,dst=/data --mount type=bind,src=/mnt/zenith-growth/backups,dst=/backups --env-file /etc/zenith-growth/app.env --publish 127.0.0.1:4100:4100 --log-driver=json-file --log-opt max-size=10m --log-opt max-file=3 ${GROWTH_IMAGE}
+ExecStop=/usr/bin/docker stop --time=20 zenith-growth
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

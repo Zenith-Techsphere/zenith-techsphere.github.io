@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up Zenith Growth SQLite database to private GCS
+Requires=docker.service
+After=docker.service zenith-growth.service network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/zenith-growth/backup.env
+ExecStart=/usr/local/sbin/zenith-growth-backup
+User=root
+Nice=10
+IOSchedulingClass=idle

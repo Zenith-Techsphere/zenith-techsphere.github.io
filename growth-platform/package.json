@@ -1,0 +1,17 @@
+{
+  "name": "zenith-growth-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/production-server.js",
+    "start": "node src/production-server.js",
+    "test": "node --test",
+    "config:check": "node scripts/check-config.js",
+    "backup": "node scripts/backup-database.js",
+    "backup:verify": "node scripts/verify-backup.js"
+  }
+}

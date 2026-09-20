@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${GROWTH_BACKUP_BUCKET:?GROWTH_BACKUP_BUCKET is required}"
+BACKUP_DIRECTORY=/mnt/zenith-growth/backups
+
+/usr/bin/docker exec zenith-growth node scripts/backup-database.js >/dev/null
+BACKUP_PATH="$(find "$BACKUP_DIRECTORY" -maxdepth 1 -type f -name '*.sqlite.gz' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+test -n "$BACKUP_PATH"
+test -f "${BACKUP_PATH}.json"
+
+BACKUP_NAME="$(basename "$BACKUP_PATH")"
+gcloud storage cp "$BACKUP_PATH" "${BACKUP_PATH}.json" "gs://${GROWTH_BACKUP_BUCKET}/daily/${BACKUP_NAME%.*}/"
+
+if [[ "$(date -u +%u)" == "7" ]]; then
+  gcloud storage cp "$BACKUP_PATH" "${BACKUP_PATH}.json" "gs://${GROWTH_BACKUP_BUCKET}/weekly/${BACKUP_NAME%.*}/"
+fi
+
+prune_prefix() {
+  local prefix="$1" keep="$2"
+  mapfile -t objects < <(gcloud storage ls "gs://${GROWTH_BACKUP_BUCKET}/${prefix}/**.sqlite.gz" 2>/dev/null | sort)
+  local remove_count=$((${#objects[@]} - keep))
+  if (( remove_count <= 0 )); then return; fi
+  for ((index=0; index<remove_count; index++)); do
+    local object="${objects[$index]}"
+    gcloud storage rm "$object" "${object}.json"
+  done
+}
+
+prune_prefix daily 7
+prune_prefix weekly 4
+find "$BACKUP_DIRECTORY" -maxdepth 1 -type f -mtime +7 -name 'growth-platform-*.sqlite.gz*' -delete

@@ -1,0 +1,20 @@
+[Unit]
+Description=Cloudflare Tunnel for Zenith Growth Platform
+After=network-online.target zenith-growth.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cloudflared
+Group=cloudflared
+ExecStart=/usr/local/bin/cloudflared tunnel --edge-ip-version 6 --protocol http2 --loglevel info --metrics 127.0.0.1:20241 run --token-file /etc/cloudflared/tunnel-token
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/etc/cloudflared/tunnel-token
+
+[Install]
+WantedBy=multi-user.target

@@ -31,6 +31,10 @@ jobs:
 
       - name: Prepare static files
         run: python3 scripts/prepare_site.py
+        env:
+          ZENITH_GROWTH_API_ORIGIN: https://automation.zenith-techsphere.com
+          # Turnstile site keys are public browser configuration; the secret stays on the VM.
+          ZENITH_TURNSTILE_SITE_KEY: 0x4AAAAAAE9dul8HZhfN6NAh
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

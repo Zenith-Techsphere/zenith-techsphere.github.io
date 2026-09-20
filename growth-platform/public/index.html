@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget · Zenith Growth Platform</title>
+  <meta name="description" content="Configure Zenith's acquisition budget and compare it with imported advertising spend.">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/auth-client.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand" aria-label="Zenith Growth Platform">
+      <span class="brand-mark" aria-hidden="true">Z</span>
+      <div>
+        <strong>Zenith Growth</strong>
+        <span>Acquisition control plane</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="topbar-link" href="/crm/">Lead CRM</a>
+      <a class="topbar-link" href="/campaigns/">Campaigns</a>
+      <button class="topbar-link" data-logout type="button">Sign out</button>
+      <div class="environment"><span></span> Local workspace</div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Organization settings</p>
+        <h1>Acquisition budget</h1>
+        <p id="organization-name" class="lede">Loading organization…</p>
+      </div>
+      <div class="period" aria-label="Reporting period">
+        <span>Current period</span>
+        <strong id="current-period">—</strong>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section class="metric-grid" aria-label="Budget overview">
+      <article class="metric-card metric-card-primary">
+        <span class="metric-label">Approved monthly budget</span>
+        <strong id="approved-budget" class="metric-value">—</strong>
+        <span class="metric-note">Editable below</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Actual ad spend</span>
+        <strong id="actual-spend" class="metric-value">—</strong>
+        <span class="metric-note">Read-only · imported from platforms</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Budget remaining</span>
+        <strong id="remaining-budget" class="metric-value">—</strong>
+        <span class="metric-note">Negative means spend exceeded approval</span>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Control</p>
+            <h2>Set the monthly ceiling</h2>
+          </div>
+          <span id="budget-version" class="version">Version —</span>
+        </div>
+
+        <form id="budget-form">
+          <label for="budget-rupees">Approved budget (INR)</label>
+          <div class="money-input">
+            <span aria-hidden="true">₹</span>
+            <input
+              id="budget-rupees"
+              name="budgetRupees"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              required
+            >
+          </div>
+          <p class="field-help">₹0 keeps all paid acquisition locked while organic and system tests continue.</p>
+
+          <div class="safety-note">
+            <strong>Planning control only</strong>
+            <p>Changing this value records budget authorization. It does not create, launch, or modify campaigns in any advertising account.</p>
+          </div>
+
+          <button id="save-button" type="submit">Save approved budget</button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Audit trail</p>
+            <h2>Recent budget changes</h2>
+          </div>
+        </div>
+        <div id="empty-history" class="empty-state">No budget changes yet. Zenith begins at ₹0.</div>
+        <ol id="history" class="history" aria-label="Recent budget changes"></ol>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
