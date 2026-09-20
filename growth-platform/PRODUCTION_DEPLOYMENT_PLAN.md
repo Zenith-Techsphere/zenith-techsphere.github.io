@@ -9,7 +9,8 @@ Status date: 20 September 2026. This plan is deliberately limited to production 
 | Google account | Browser verified as `dev@zenith-techsphere.com` | Use this account only |
 | Accessible GCP projects | `bookclub-zenith-techsphere` and `medify-prod-2026` | Both are existing product projects; never deploy Growth into them |
 | Local gcloud default | `medify-prod-2026` | Unrelated; never modify it |
-| Billing | BookClub names linked account `My Billing Account`, but the trial is over and both projects show `Upgrade` / `Enable billing` | User must activate the existing billing account before a new project can run Always Free resources |
+| Dedicated project | Created `Zenith Growth Platform`, ID `zenith-growth-prod-2026`, number `707154691558`, under `zenith-techsphere.com` | Use only this project for Growth resources |
+| Billing | The dedicated project has no billing link; Google reports all accessible billing accounts are closed | User must reactivate an existing account or add an active billing account before Always Free resources can be created |
 | BookClub resources | Compute Engine API disabled; no VMs/disks; no Cloud Storage buckets | Leave unchanged |
 | Medify resources | Existing production services and buckets (`medify-documents`, `medify-frontend-prod`); Compute inventory request was not fully rendered | Leave completely unchanged |
 | Cloudflare zone | `zenith-techsphere.com`, Free plan, full DNS setup; 25/200 records in use | Reuse; do not disturb existing records |
@@ -21,7 +22,7 @@ Status date: 20 September 2026. This plan is deliberately limited to production 
 | Application tests | 38 passing | Must remain green before release |
 | Paid acquisition budget/spend | ₹0 / ₹0 | Must remain zero |
 
-The proposed dedicated project ID is `zenith-growth-prod-2026` under organization `zenith-techsphere.com`; availability must be checked at creation. The deployment is currently stopped because billing is unavailable. It must also stop if conflicting resources exist or expected recurring cost exceeds ₹500/month.
+The dedicated project is `zenith-growth-prod-2026` under organization `zenith-techsphere.com`. The deployment is currently stopped because billing is unavailable. It must also stop if conflicting resources exist or expected recurring cost exceeds ₹500/month.
 
 ## Target architecture
 
