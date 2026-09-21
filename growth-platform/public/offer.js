@@ -114,8 +114,13 @@ function recordAnalytics(eventType) {
     anonymousSessionId: anonymousSessionId(), pagePath: window.location.pathname,
     attribution: { utmCampaign: current.utmCampaign, utmContent: current.utmContent, distributionToken: current.distributionToken },
   });
-  if (navigator.sendBeacon) navigator.sendBeacon(apiUrl('/api/v1/public/analytics'), new Blob([payload], { type: 'application/json' }));
-  else fetch(apiUrl('/api/v1/public/analytics'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+  fetch(apiUrl('/api/v1/public/analytics'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: payload,
+    keepalive: true,
+    credentials: 'omit',
+  }).catch(() => {});
 }
 
 recordAnalytics('landing_page_view');
