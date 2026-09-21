@@ -25,7 +25,7 @@ npm test
 
 All three origins must be real HTTPS origins. The public API and private host are not live until Cloudflare Tunnel routes and Access policy are configured.
 
-Build `Dockerfile` from an exact Git SHA, mount the separate durable disk at `/data`, and run exactly one replica. Bind the published container port to VM loopback only. Keep the image filesystem read-only except `/data`, `/backups`, and a small temporary filesystem. The process runs as the unprivileged `node` user.
+Build `Dockerfile` from an exact Git SHA, mount the separate durable disk at `/data`, and run exactly one replica. On the IPv6-only Client Zero VM, use host networking so server-side Turnstile verification has IPv6 egress, while `GROWTH_PLATFORM_HOST=127.0.0.1` keeps port 4100 on VM loopback only. Keep the image filesystem read-only except `/data`, `/backups`, and a small temporary filesystem. The process runs as the unprivileged `node` user.
 
 Before a release with migrations:
 
@@ -68,4 +68,4 @@ Retain the prior image digest. If smoke tests fail, roll back the application im
 
 ## Deployment status
 
-See `PRODUCTION_DEPLOYMENT_PLAN.md` for the live pre-provisioning audit, exact low-cost topology and verification checklist. Resource creation waits for successful `dev@zenith-techsphere.com` GCP verification and Cloudflare sign-in.
+See `PRODUCTION_DEPLOYMENT_PLAN.md` for the live deployment audit, exact low-cost topology and verification checklist. Client Zero was provisioned with `dev@zenith-techsphere.com`; paid acquisition remains locked at ₹0.

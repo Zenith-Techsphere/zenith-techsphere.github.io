@@ -106,6 +106,9 @@ describe('Increment 4 production readiness', () => {
     assert.equal(landingOnPrivate.statusCode, 403);
     const publicApiOnPrivate = await dispatch(server, { method: 'POST', url: '/api/v1/public/analytics', headers: { host: 'growth.example.test', origin: 'https://www.example.test' }, body: { organizationSlug: 'zenith-techsphere', eventType: 'landing_page_view' } });
     assert.equal(publicApiOnPrivate.statusCode, 403);
+    const publicValidationError = await dispatch(server, { method: 'POST', url: '/api/v1/public/analytics', headers: { host: 'automation.example.test', origin: 'https://www.example.test' }, body: {} });
+    assert.equal(publicValidationError.statusCode, 400);
+    assert.equal(publicValidationError.headers['access-control-allow-origin'], 'https://www.example.test');
     db.close();
   });
 

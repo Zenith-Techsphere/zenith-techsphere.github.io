@@ -1,6 +1,6 @@
 # Client Zero production deployment plan
 
-Status date: 20 September 2026. This plan is deliberately limited to production deployment of the existing Zenith Growth Platform. It does not authorize paid media, messages, social publishing, or another product increment.
+Status date: 21 September 2026. This plan is deliberately limited to production deployment of the existing Zenith Growth Platform. It does not authorize paid media, messages, social publishing, or another product increment.
 
 ## Pre-provisioning audit
 
@@ -10,19 +10,19 @@ Status date: 20 September 2026. This plan is deliberately limited to production 
 | Accessible GCP projects | `bookclub-zenith-techsphere` and `medify-prod-2026` | Both are existing product projects; never deploy Growth into them |
 | Local gcloud default | `medify-prod-2026` | Unrelated; never modify it |
 | Dedicated project | Created `Zenith Growth Platform`, ID `zenith-growth-prod-2026`, number `707154691558`, under `zenith-techsphere.com` | Use only this project for Growth resources |
-| Billing | The dedicated project has no billing link; Google reports all accessible billing accounts are closed | User must reactivate an existing account or add an active billing account before Always Free resources can be created |
+| Billing | Active billing account linked to the dedicated project | Keep resources within the documented free-tier topology |
 | BookClub resources | Compute Engine API disabled; no VMs/disks; no Cloud Storage buckets | Leave unchanged |
 | Medify resources | Existing production services and buckets (`medify-documents`, `medify-frontend-prod`); Compute inventory request was not fully rendered | Leave completely unchanged |
 | Cloudflare zone | `zenith-techsphere.com`, Free plan, full DNS setup; 25/200 records in use | Reuse; do not disturb existing records |
 | Target DNS names | No existing `automation.zenith-techsphere.com` or `growth.zenith-techsphere.com` record | Safe names for the new tunnel routes |
-| Cloudflare Tunnel | No tunnels configured | Create one named `zenith-growth-client-zero` after VM exists |
-| Cloudflare Access | No applications/identity providers; Zero Trust Free selected, but activation is waiting at Cloudflare's billing/overage-consent screen | User must finish the $0 plan activation; then create one private self-hosted application |
-| Cloudflare Turnstile | Created `Zenith Growth Lead Form` in Managed mode, restricted to `zenith-techsphere.com` | Public site key is in the Pages build; secret remains in Cloudflare until copied directly to the VM |
+| Cloudflare Tunnel | `zenith-growth-client-zero` active with four persistent HTTP/2 connections | Routes serve the public API and private dashboard through loopback |
+| Cloudflare Access | `Zenith Growth Platform` self-hosted application active with a six-hour session | Allow policy is restricted to `dev@zenith-techsphere.com` |
+| Cloudflare Turnstile | `Zenith Growth Lead Form` in Managed mode, restricted to `zenith-techsphere.com` | Public key is in Pages; matching secret is root-only on the VM |
 | Zenith public domain | Repository `CNAME` is `zenith-techsphere.com` | Use the existing static site |
 | Application tests | 38 passing | Must remain green before release |
 | Paid acquisition budget/spend | ₹0 / ₹0 | Must remain zero |
 
-The dedicated project is `zenith-growth-prod-2026` under organization `zenith-techsphere.com`. The deployment is currently stopped because billing is unavailable. It must also stop if conflicting resources exist or expected recurring cost exceeds ₹500/month.
+The dedicated project is `zenith-growth-prod-2026` under organization `zenith-techsphere.com`. The production deployment is active. Further resource creation must stop if conflicting resources exist or expected recurring cost exceeds ₹500/month.
 
 ## Target architecture
 
@@ -72,7 +72,7 @@ Expected steady-state total: ₹0/month at tiny Client Zero usage. The main fall
 6. Create a VM-only service account and grant object administration only on the dedicated backup bucket. Do not create a service-account key.
 7. Create the 10 GB data disk with VM auto-delete disabled, then the 10 GB OS disk and `e2-micro` VM with deletion protection.
 8. Bootstrap through IAP SSH. Format the data disk only if it has no filesystem; mount by stable disk ID at `/mnt/zenith-growth`.
-9. Build the container from an exact Git commit. Bind `127.0.0.1:4100`, mount persistent data/backups, use a read-only container filesystem and install the supplied systemd unit.
+9. Build the container from an exact Git commit. Use host networking for IPv6 egress, bind the Node process to `127.0.0.1:4100`, mount persistent data/backups, use a read-only container filesystem and install the supplied systemd unit.
 10. Create a remotely managed Cloudflare Tunnel. Store only its tunnel-scoped token in `/etc/cloudflared/tunnel-token` mode `0600`; run `cloudflared` as a restricted service using IPv6 egress.
 11. Configure tunnel routes:
     - `automation.zenith-techsphere.com` -> `http://127.0.0.1:4100`
@@ -89,7 +89,7 @@ Expected steady-state total: ₹0/month at tiny Client Zero usage. The main fall
 - `/etc/zenith-growth/app.env`: root-readable `0600`; session and Turnstile secrets, first-start credentials only.
 - `/etc/zenith-growth/runtime.env`: root-readable; immutable image tag (`GROWTH_IMAGE=zenith-growth:<git-sha>`), no secret.
 - `/etc/zenith-growth/backup.env`: root-readable; bucket name only, no credential.
-- `/etc/cloudflared/tunnel-token`: `cloudflared`-readable `0600`; tunnel-scoped token.
+- `/etc/cloudflared`: `root:cloudflared` mode `0750`; `/etc/cloudflared/tunnel-token`: `cloudflared:cloudflared` mode `0600`; tunnel-scoped token.
 - GCS authentication: attached VM service account. No downloaded key.
 
 Application and Docker logs contain request ID, method, route, status and duration only. Form bodies, emails, phones, consent payloads, click IDs and secrets are never logged.

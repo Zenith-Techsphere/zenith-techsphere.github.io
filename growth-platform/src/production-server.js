@@ -117,14 +117,17 @@ function assertPrivateRequest(request, database, config, organizationSlug = null
   return session;
 }
 
-function handleError(response, config, error) {
-  if (error instanceof AuthenticationError) return sendJson(response, config, 401, { error: 'unauthorized', message: error.message });
-  if (error instanceof AuthorizationError) return sendJson(response, config, 403, { error: 'forbidden', message: error.message });
-  if (error instanceof BudgetValidationError || error instanceof AcquisitionValidationError || error instanceof CampaignValidationError || error instanceof AnalyticsValidationError) return sendJson(response, config, 400, { error: 'validation_error', message: error.message });
-  if (error instanceof AcquisitionNotFoundError || error instanceof BudgetNotFoundError || error instanceof CampaignNotFoundError) return sendJson(response, config, 404, { error: 'not_found', message: error.message });
-  if (error instanceof BudgetConflictError || error instanceof AcquisitionConflictError || error instanceof CampaignConflictError) return sendJson(response, config, 409, { error: 'conflict', message: error.message });
+function handleError(request, response, config, error) {
+  const corsHeaders = request.headers.origin === config.publicOrigin
+    ? { 'Access-Control-Allow-Origin': config.publicOrigin, Vary: 'Origin' }
+    : {};
+  if (error instanceof AuthenticationError) return sendJson(response, config, 401, { error: 'unauthorized', message: error.message }, corsHeaders);
+  if (error instanceof AuthorizationError) return sendJson(response, config, 403, { error: 'forbidden', message: error.message }, corsHeaders);
+  if (error instanceof BudgetValidationError || error instanceof AcquisitionValidationError || error instanceof CampaignValidationError || error instanceof AnalyticsValidationError) return sendJson(response, config, 400, { error: 'validation_error', message: error.message }, corsHeaders);
+  if (error instanceof AcquisitionNotFoundError || error instanceof BudgetNotFoundError || error instanceof CampaignNotFoundError) return sendJson(response, config, 404, { error: 'not_found', message: error.message }, corsHeaders);
+  if (error instanceof BudgetConflictError || error instanceof AcquisitionConflictError || error instanceof CampaignConflictError) return sendJson(response, config, 409, { error: 'conflict', message: error.message }, corsHeaders);
   console.error(JSON.stringify({ level: 'error', event: 'request_error', message: error.message, stack: error.stack }));
-  return sendJson(response, config, 500, { error: 'internal_error', message: 'The platform could not complete the request.' });
+  return sendJson(response, config, 500, { error: 'internal_error', message: 'The platform could not complete the request.' }, corsHeaders);
 }
 
 export function createGrowthServer({ database, config }) {
@@ -258,7 +261,7 @@ export function createGrowthServer({ database, config }) {
         return sendFile(response, config, filename);
       }
       return sendJson(response, config, 404, { error: 'not_found', message: 'The requested platform resource does not exist.' });
-    } catch (error) { return handleError(response, config, error); }
+    } catch (error) { return handleError(request, response, config, error); }
   });
   server.requestTimeout = 15_000;
   server.headersTimeout = 10_000;
