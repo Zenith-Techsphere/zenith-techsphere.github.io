@@ -118,6 +118,27 @@ def main() -> None:
             encoding="utf-8",
         )
 
+        growth_assets = (
+            Path("growth/offer.css"),
+            Path("growth/offer.js"),
+            Path("growth/growth-config.js"),
+        )
+        versioned_growth_assets = {
+            f"/{asset.as_posix()}": (
+                f"/{asset.as_posix()}?v="
+                + hashlib.sha256((stage / asset).read_bytes()).hexdigest()[:12]
+            )
+            for asset in growth_assets
+        }
+        for page in (
+            Path("solutions/whatsapp-crm-workflow/index.html"),
+            Path("privacy/index.html"),
+        ):
+            contents = (stage / page).read_text(encoding="utf-8")
+            for unversioned, versioned in versioned_growth_assets.items():
+                contents = contents.replace(unversioned, versioned)
+            (stage / page).write_text(contents, encoding="utf-8")
+
         axiom = require_directory(root, Path("axiom"))
         axiom_entries = {entry.name for entry in axiom.iterdir()}
         expected_axiom_entries = {*AXIOM_FILES, AXIOM_DOWNLOADS.name}
