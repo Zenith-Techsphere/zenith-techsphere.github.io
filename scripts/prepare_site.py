@@ -20,6 +20,7 @@ ROOT_FILES = (
     "favicon-32x32.png",
     "apple-touch-icon.png",
     "zenith-logo.svg",
+    "homoeonote/privacy/index.html",
 )
 AXIOM_FILES = ("index.html", "axiom.css")
 AXIOM_DOWNLOADS = Path("downloads")
