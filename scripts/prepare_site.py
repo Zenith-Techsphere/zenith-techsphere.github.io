@@ -21,6 +21,11 @@ ROOT_FILES = (
     "apple-touch-icon.png",
     "zenith-logo.svg",
     "homoeonote/privacy/index.html",
+    "privacy/index.html",
+    "prune/index.html",
+    "prune/prune-scan.png",
+    "refund/index.html",
+    "terms/index.html",
 )
 AXIOM_FILES = ("index.html", "axiom.css")
 AXIOM_DOWNLOADS = Path("downloads")
@@ -28,9 +33,11 @@ AXIOM_DOWNLOAD_FILES = ("axiom-research.exe",)
 AXIOM_RESEARCH_SIZE = 17_113_600
 AXIOM_RESEARCH_SHA256 = "4856b61c93c03308ef5fc356a33a49c0642d091d278306fa3ff10f0f55c5cad3"
 IMAGE_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
+GROWTH_OFFER_PAGE = Path("solutions/whatsapp-crm-workflow/index.html")
+GROWTH_PRIVACY_PAGE = GROWTH_OFFER_PAGE.parent / "privacy/index.html"
 GROWTH_STATIC_FILES = {
-    Path("growth-platform/public/offer.html"): Path("solutions/whatsapp-crm-workflow/index.html"),
-    Path("growth-platform/public/privacy.html"): Path("privacy/index.html"),
+    Path("growth-platform/public/offer.html"): GROWTH_OFFER_PAGE,
+    Path("growth-platform/public/privacy.html"): GROWTH_PRIVACY_PAGE,
     Path("growth-platform/public/offer.css"): Path("growth/offer.css"),
     Path("growth-platform/public/offer.js"): Path("growth/offer.js"),
 }
@@ -131,13 +138,13 @@ def main() -> None:
             )
             for asset in growth_assets
         }
-        for page in (
-            Path("solutions/whatsapp-crm-workflow/index.html"),
-            Path("privacy/index.html"),
-        ):
+        for page in (GROWTH_OFFER_PAGE, GROWTH_PRIVACY_PAGE):
             contents = (stage / page).read_text(encoding="utf-8")
             for unversioned, versioned in versioned_growth_assets.items():
                 contents = contents.replace(unversioned, versioned)
+            if page == GROWTH_OFFER_PAGE:
+                # The Growth server still serves its notice at /privacy/.
+                contents = contents.replace('href="/privacy/"', 'href="privacy/"')
             (stage / page).write_text(contents, encoding="utf-8")
 
         axiom = require_directory(root, Path("axiom"))

@@ -212,10 +212,45 @@
   margin-top: 2.5rem;
 }
 
+.axiom-detail-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 860px;
+}
+
+.axiom-detail-card-copy {
+  margin-bottom: 1.2rem;
+}
+
+.prune-showcase {
+  margin-top: 2.5rem;
+  border: 1px solid var(--border);
+  background: var(--white);
+  padding: 0.75rem;
+}
+
+.prune-screenshot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+.prune-caption {
+  padding: 0.85rem 0.25rem 0.2rem;
+  font-size: 0.84rem;
+  font-weight: 300;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+
 .axiom-detail-card {
   background: var(--white);
   border: 1px solid var(--border);
   padding: 1.4rem 1.3rem 1.5rem;
+}
+
+.axiom-detail-card-featured {
+  border-color: var(--navy);
 }
 
 .axiom-detail-card h3 {
@@ -475,6 +510,7 @@
 
   .axiom-flow,
   .axiom-detail-grid,
+  .axiom-detail-grid-2,
   .axiom-integrity-panel,
   .axiom-download-panel,
   .axiom-meta-list > div {
