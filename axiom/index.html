@@ -12,13 +12,13 @@
 <meta property="og:title" content="Axiom Research — PLS-SEM for Windows">
 <meta property="og:description" content="Your research, from data to results. Download the Windows evaluation of Axiom Research directly, with no access request required.">
 <meta property="og:url" content="https://zenith-techsphere.com/axiom/">
-<meta property="og:image" content="https://zenith-techsphere.com/logo/zenith-og-wide.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://zenith-techsphere.com/axiom/axiom-canvas.png">
+<meta property="og:image:width" content="1916">
+<meta property="og:image:height" content="1020">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Axiom Research — PLS-SEM for Windows">
 <meta name="twitter:description" content="Import data, build PLS-SEM models, and export research reports. Download the free Windows evaluation directly.">
-<meta name="twitter:image" content="https://zenith-techsphere.com/logo/zenith-og-wide.png">
+<meta name="twitter:image" content="https://zenith-techsphere.com/axiom/axiom-canvas.png">
 <link rel="icon" type="image/svg+xml" href="/logo/zenith-symbol.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -31,26 +31,40 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Axiom Research",
+  "softwareVersion": "0.4.1",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Windows 10 or later (x86-64)",
   "softwareRequirements": "Microsoft Edge WebView2 Runtime",
   "url": "https://zenith-techsphere.com/axiom/",
   "downloadUrl": "https://zenith-techsphere.com/axiom/downloads/axiom-research.exe",
-  "fileSize": "17113600 bytes",
-  "description": "Desktop software for PLS-SEM model building, data analysis, and report export. Free 30-day Windows evaluation available to download directly.",
+  "fileSize": "18588160 bytes",
+  "description": "Desktop software for PLS-SEM model building, data analysis, and report export. Free 30-day Windows evaluation available to download directly; $29 one-time individual licence.",
   "publisher": {
     "@type": "Organization",
     "name": "Zenith Techsphere Private Limited",
     "url": "https://zenith-techsphere.com/",
     "email": "info@zenith-techsphere.com"
   },
-  "offers": {
-    "@type": "Offer",
-    "availability": "https://schema.org/InStock",
-    "price": "0",
-    "priceCurrency": "INR",
-    "description": "Free 30-day evaluation from first use. Viewing and export remain available after the trial."
-  }
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Axiom Research 30-Day Evaluation",
+      "availability": "https://schema.org/InStock",
+      "price": "0",
+      "priceCurrency": "USD",
+      "url": "https://zenith-techsphere.com/axiom/#download",
+      "description": "Free 30-day Windows evaluation. Viewing and export remain available after the trial."
+    },
+    {
+      "@type": "Offer",
+      "name": "Axiom Research Individual Licence",
+      "availability": "https://schema.org/InStock",
+      "price": "29",
+      "priceCurrency": "USD",
+      "url": "https://zenithdev47.gumroad.com/l/axiom",
+      "description": "One-time perpetual individual licence for Windows with Gumroad licence key activation."
+    }
+  ]
 }
 </script>
 <link rel="stylesheet" href="/styles.css">
@@ -89,7 +103,7 @@
       <ul class="axiom-labels" aria-label="Download highlights">
         <li>Free 30-day evaluation</li>
         <li>64-bit Windows</li>
-        <li>16.3 MB download</li>
+        <li>17.7 MB download</li>
       </ul>
 
       <div class="hero-actions">
@@ -98,6 +112,11 @@
       </div>
 
       <p class="axiom-lede-note" id="download-notice">No sign-up or access request needed. This is an <strong>unsigned evaluation version</strong>, so Windows may show a security warning. Keep your security protections enabled and follow your organisation’s IT guidance.</p>
+
+      <figure class="prune-showcase">
+        <img class="prune-screenshot" src="/axiom/axiom-canvas.png" width="1916" height="1020" alt="Axiom Research Model builder workspace showing a 4-construct PLS-SEM structural model (Trust, Service quality, Satisfaction, Loyalty) with indicator assignment and paths H1–H3">
+        <figcaption class="prune-caption"><strong>Model builder workspace:</strong> Build reflective and formative constructs from local CSV, Excel, or SPSS datasets and specify structural hypotheses offline on Windows.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -128,7 +147,7 @@
 
         <div class="axiom-download-actions">
           <a class="btn-primary" href="/axiom/downloads/axiom-research.exe" download="axiom-research.exe" aria-describedby="download-file-note">Download for Windows</a>
-          <p class="axiom-fineprint" id="download-file-note">Windows x86-64 · 16.3 MB<br>Unsigned evaluation version · free for 30 days from first use</p>
+          <p class="axiom-fineprint" id="download-file-note">Windows x86-64 · 17.7 MB<br>Unsigned evaluation version · 30-day evaluation window (v0.4.1)</p>
           <p class="axiom-download-help">Need a hand? <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20download%20help">Email our team</a>.</p>
           <p class="axiom-fineprint"><a href="#integrity">View file details and checksum</a></p>
         </div>
@@ -165,6 +184,17 @@
         </li>
       </ol>
 
+      <div class="axiom-showcase-grid">
+        <figure class="prune-showcase">
+          <img class="prune-screenshot" src="/axiom/axiom-results.png" width="1916" height="1020" loading="lazy" alt="Axiom Research Results view displaying R-squared (0.583 Satisfaction, 0.350 Loyalty), Q-squared predict (0.573 and 0.341), and explanatory power chart">
+          <figcaption class="prune-caption"><strong>Results &amp; explanatory power:</strong> Review <code>R²</code>, <code>Q²predict</code>, bootstrapped path coefficients, <code>f²</code>, VIF, HTMT, and CVPAT diagnostics locally.</figcaption>
+        </figure>
+        <figure class="prune-showcase">
+          <img class="prune-screenshot" src="/axiom/axiom-report.png" width="1916" height="1020" loading="lazy" alt="Axiom Research Reports and export view with HTML preview and DOCX, XLSX, PDF, SVG, PNG, reproducibility ZIP, and R script exports">
+          <figcaption class="prune-caption"><strong>Reports &amp; reproducibility exports:</strong> Export publication-ready HTML, DOCX, XLSX, PDF, SVG/PNG model diagrams, reproducibility ZIPs, and R scripts.</figcaption>
+        </figure>
+      </div>
+
       <div class="axiom-callout">
         <h3>Start with data you can safely explore</h3>
         <p>Use sample or anonymised data while evaluating Axiom. Check results against your research methods before relying on them, and follow your organisation’s rules for sensitive data.</p>
@@ -180,8 +210,8 @@
 
       <div class="axiom-detail-grid">
         <article class="axiom-detail-card">
-          <h3>30 days from first use</h3>
-          <p>Your trial begins when you first open this download. Explore data import, model building, analysis, and reporting during the 30-day evaluation.</p>
+          <h3>30-day evaluation window</h3>
+          <p>Explore data import, model building, bootstrapping, and reporting during this build’s 30-day evaluation window (through 10 Jan 2027 UTC for v0.4.1).</p>
         </article>
         <article class="axiom-detail-card">
           <h3>Keep viewing and exporting</h3>
@@ -199,18 +229,19 @@
     <div class="container">
       <div class="eyebrow">Licensing</div>
       <h2 class="section-title" id="licensing-title">Continue after your 30-day Windows evaluation</h2>
-      <p class="section-body">Axiom Research runs offline on your Windows PC—your survey and research datasets stay local. When your 30-day evaluation ends, request a licence key tailored to individual academic or team research use.</p>
+      <p class="section-body">Axiom Research runs offline on your Windows PC—your survey and research datasets stay local. Purchase a one-time licence when you are ready for permanent editing and new analyses.</p>
 
       <div class="axiom-detail-grid axiom-detail-grid-2">
         <article class="axiom-detail-card">
           <h3>30-Day Evaluation — ₹0 / $0</h3>
-          <p class="axiom-detail-card-copy">Full access to CSV/Excel import, PLS-SEM model building, bootstrapping, and report export for 30 days from first launch. Read-only viewing and export stay enabled afterward.</p>
+          <p class="axiom-detail-card-copy">Full access to CSV/Excel/SPSS import, PLS-SEM model building, bootstrapping, and report export during the 30-day evaluation window. Read-only viewing and export stay enabled afterward.</p>
           <a href="/axiom/downloads/axiom-research.exe" download="axiom-research.exe" class="btn-secondary">Download Evaluation</a>
         </article>
         <article class="axiom-detail-card axiom-detail-card-featured">
-          <h3>Individual &amp; Academic Licence</h3>
-          <p class="axiom-detail-card-copy">Unlock continued editing and new PLS-SEM analyses after the evaluation window. Direct licence issuance with GST invoice (India) or international invoice.</p>
-          <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20Licence%20Request&amp;body=Hi%20Zenith%20Team%2C%0A%0AI%20am%20evaluating%20Axiom%20Research%20and%20would%20like%20to%20purchase%20a%20licence%20(Individual%20%2F%20Academic%20%2F%20Team).%0A" class="btn-primary">Request Licence Key</a>
+          <h3>Individual Licence — $29 one-time</h3>
+          <p class="axiom-detail-card-copy">Unlock continued editing and new PLS-SEM analyses permanently. Paste your Gumroad licence key into <strong>Settings &amp; licence</strong> inside Axiom Research (verified once online, then cached locally for offline use).</p>
+          <a href="https://zenithdev47.gumroad.com/l/axiom?utm_source=zenith_site&amp;utm_medium=axiom_licensing&amp;utm_campaign=axiom" target="_blank" rel="noopener" class="btn-primary">Buy Licence — $29</a>
+          <p class="axiom-license-note">Need an institutional order, offline <code>AXIOM1.</code> activation code, or GST invoice (India)? <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20Institutional%20or%20GST%20Invoice%20Request">Email our team</a>.</p>
         </article>
       </div>
     </div>
@@ -234,15 +265,15 @@
           </div>
           <div>
             <dt>Version label</dt>
-            <dd>v0.3.0 evaluation <span class="axiom-meta-note">(the app’s analysis engine may display 0.4.0)</span></dd>
+            <dd>v0.4.1 evaluation <span class="axiom-meta-note">(the app’s analysis engine displays axiom-pls/0.4.0)</span></dd>
           </div>
           <div>
             <dt>Size</dt>
-            <dd>16.3 MB (17,113,600 bytes)</dd>
+            <dd>17.7 MB (18,588,160 bytes)</dd>
           </div>
           <div>
             <dt>SHA-256</dt>
-            <dd><code class="axiom-hash">4856b61c93c03308ef5fc356a33a49c0642d091d278306fa3ff10f0f55c5cad3</code></dd>
+            <dd><code class="axiom-hash">690cb3fc1e0b8fb6084525f74ba241551492dc3e22cd058c06c26587a4f91dbc</code></dd>
           </div>
           <div>
             <dt>Publisher signature</dt>
@@ -281,7 +312,7 @@
         </details>
         <details>
           <summary>What happens when my trial ends?</summary>
-          <p>After 30 days from first use, viewing and export remain available. You will need a licence to keep editing projects and running analyses. Email us to discuss licensing.</p>
+          <p>After the 30-day evaluation window, viewing and export remain available. You can purchase a $29 one-time licence on Gumroad and paste your key into <strong>Settings &amp; licence</strong>, or import an offline <code>AXIOM1.</code> code / <code>.axiom-license</code> file for institutional orders.</p>
         </details>
         <details>
           <summary>Why might Windows show a security warning?</summary>

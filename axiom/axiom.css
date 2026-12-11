@@ -243,6 +243,25 @@
   line-height: 1.6;
 }
 
+.axiom-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.25rem;
+}
+
+.axiom-showcase-grid .prune-showcase {
+  margin-top: 0;
+}
+
+.axiom-license-note {
+  margin-top: 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-mid);
+}
+
 .axiom-detail-card {
   background: var(--white);
   border: 1px solid var(--border);
@@ -511,6 +530,7 @@
   .axiom-flow,
   .axiom-detail-grid,
   .axiom-detail-grid-2,
+  .axiom-showcase-grid,
   .axiom-integrity-panel,
   .axiom-download-panel,
   .axiom-meta-list > div {
