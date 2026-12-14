@@ -27,11 +27,17 @@ ROOT_FILES = (
     "refund/index.html",
     "terms/index.html",
 )
-AXIOM_FILES = ("index.html", "axiom.css")
+AXIOM_FILES = (
+    "index.html",
+    "axiom.css",
+    "axiom-canvas.png",
+    "axiom-report.png",
+    "axiom-results.png",
+)
 AXIOM_DOWNLOADS = Path("downloads")
 AXIOM_DOWNLOAD_FILES = ("axiom-research.exe",)
-AXIOM_RESEARCH_SIZE = 17_113_600
-AXIOM_RESEARCH_SHA256 = "4856b61c93c03308ef5fc356a33a49c0642d091d278306fa3ff10f0f55c5cad3"
+AXIOM_RESEARCH_SIZE = 18_588_160
+AXIOM_RESEARCH_SHA256 = "690cb3fc1e0b8fb6084525f74ba241551492dc3e22cd058c06c26587a4f91dbc"
 IMAGE_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
 GROWTH_OFFER_PAGE = Path("solutions/whatsapp-crm-workflow/index.html")
 GROWTH_PRIVACY_PAGE = GROWTH_OFFER_PAGE.parent / "privacy/index.html"
@@ -152,7 +158,8 @@ def main() -> None:
         expected_axiom_entries = {*AXIOM_FILES, AXIOM_DOWNLOADS.name}
         if axiom_entries != expected_axiom_entries:
             raise RuntimeError(
-                "axiom/ must contain only index.html, axiom.css, and downloads/"
+                "axiom/ must contain only "
+                + ", ".join(sorted(expected_axiom_entries))
             )
         for name in AXIOM_FILES:
             copy_file(root, stage, Path("axiom") / name)

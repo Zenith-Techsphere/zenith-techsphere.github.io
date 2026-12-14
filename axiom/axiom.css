@@ -262,6 +262,33 @@
   color: var(--text-mid);
 }
 
+.axiom-validation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+.axiom-cite-block {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border);
+  background: var(--off-white);
+  padding: 1.35rem 1.4rem;
+}
+
+.axiom-cite-block h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+
+.axiom-cite-block .axiom-code {
+  margin: 0.75rem 0 0;
+  white-space: pre-wrap;
+}
+
 .axiom-detail-card {
   background: var(--white);
   border: 1px solid var(--border);
@@ -531,6 +558,7 @@
   .axiom-detail-grid,
   .axiom-detail-grid-2,
   .axiom-showcase-grid,
+  .axiom-validation-grid,
   .axiom-integrity-panel,
   .axiom-download-panel,
   .axiom-meta-list > div {

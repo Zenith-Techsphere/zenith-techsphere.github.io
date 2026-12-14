@@ -124,6 +124,7 @@
     <div class="container axiom-toc">
       <a href="#download">Download</a>
       <a href="#workflow">Features</a>
+      <a href="#validation">Validation</a>
       <a href="#evaluation">Your trial</a>
       <a href="#licensing">Licensing</a>
       <a href="#integrity">File details</a>
@@ -202,6 +203,31 @@
     </div>
   </section>
 
+  <section class="axiom-section" id="validation" aria-labelledby="validation-title">
+    <div class="container">
+      <div class="eyebrow">Methodological validation</div>
+      <h2 class="section-title" id="validation-title">Verified against open-source references, reproducible in R</h2>
+      <p class="section-body">Every Axiom Research release is checked against established open-source statistical implementations, and exports an executable R script so supervisors and journal reviewers can replicate your results independently.</p>
+
+      <div class="axiom-validation-grid">
+        <article class="axiom-detail-card">
+          <h3>PLS-SEM &amp; core estimator parity</h3>
+          <p>Automated reference checks verify 15 PLS-SEM metrics (10 structural paths and 5 <code>R²</code> values on the 250-row satisfaction benchmark against <code>plspm-python 0.5.7</code>; max absolute delta <code>0.021961</code> within <code>0.03</code>) plus 35 core estimator metrics (OLS, Logit, PCA, and CB-SEM against <code>statsmodels 0.14.6</code>, <code>NumPy 2.5.1</code>, <code>scikit-learn 1.9.0</code>, and <code>semopy 2.3.11</code>).</p>
+        </article>
+        <article class="axiom-detail-card">
+          <h3>One-click R &amp; archive replication</h3>
+          <p>From <strong>Reports &amp; export</strong>, export an executable <code>.R</code> replication script for <code>cSEM</code> and <code>lavaan</code> alongside a SHA-manifested reproducibility <code>.zip</code> containing your dataset, model specification, settings, and immutable results.</p>
+        </article>
+      </div>
+
+      <div class="axiom-cite-block">
+        <h3>How to cite Axiom Research</h3>
+        <p class="axiom-fineprint">Include the software version and URL when citing Axiom Research in theses or journal manuscripts:</p>
+        <pre class="axiom-code" tabindex="0"><code>Zenith Techsphere Private Limited. (2026). Axiom Research (Version 0.4.1) [Desktop software]. https://zenith-techsphere.com/axiom/</code></pre>
+      </div>
+    </div>
+  </section>
+
   <section class="axiom-section axiom-section-alt" id="evaluation" aria-labelledby="evaluation-title">
     <div class="container">
       <div class="eyebrow">Your trial</div>
@@ -238,9 +264,9 @@
           <a href="/axiom/downloads/axiom-research.exe" download="axiom-research.exe" class="btn-secondary">Download Evaluation</a>
         </article>
         <article class="axiom-detail-card axiom-detail-card-featured">
-          <h3>Individual Licence — $29 one-time</h3>
-          <p class="axiom-detail-card-copy">Unlock continued editing and new PLS-SEM analyses permanently. Paste your Gumroad licence key into <strong>Settings &amp; licence</strong> inside Axiom Research (verified once online, then cached locally for offline use).</p>
-          <a href="https://zenithdev47.gumroad.com/l/axiom?utm_source=zenith_site&amp;utm_medium=axiom_licensing&amp;utm_campaign=axiom" target="_blank" rel="noopener" class="btn-primary">Buy Licence — $29</a>
+          <h3>Individual Licence — $29 one-time <span class="axiom-meta-note">(v0.4 Launch Price)</span></h3>
+          <p class="axiom-detail-card-copy">Early-adopter pricing for individual researchers. Unlock continued editing and new PLS-SEM analyses permanently—paste your Gumroad licence key into <strong>Settings &amp; licence</strong> inside Axiom Research (verified once online, then cached locally for offline use).</p>
+          <a href="https://zenithdev47.gumroad.com/l/axiom?utm_source=zenith_site&amp;utm_medium=axiom_licensing&amp;utm_campaign=axiom" target="_blank" rel="noopener" class="btn-primary">Buy Launch Licence — $29</a>
           <p class="axiom-license-note">Need an institutional order, offline <code>AXIOM1.</code> activation code, or GST invoice (India)? <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20Institutional%20or%20GST%20Invoice%20Request">Email our team</a>.</p>
         </article>
       </div>
