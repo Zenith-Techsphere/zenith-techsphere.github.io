@@ -35,9 +35,17 @@ AXIOM_FILES = (
     "axiom-results.png",
 )
 AXIOM_DOWNLOADS = Path("downloads")
-AXIOM_DOWNLOAD_FILES = ("axiom-research.exe",)
-AXIOM_RESEARCH_SIZE = 18_588_160
-AXIOM_RESEARCH_SHA256 = "690cb3fc1e0b8fb6084525f74ba241551492dc3e22cd058c06c26587a4f91dbc"
+AXIOM_DOWNLOAD_FILES = ("axiom-research.exe", "axiom-research.dmg")
+AXIOM_RESEARCH_BINARIES = {
+    "axiom-research.exe": (
+        18_588_160,
+        "690cb3fc1e0b8fb6084525f74ba241551492dc3e22cd058c06c26587a4f91dbc",
+    ),
+    "axiom-research.dmg": (
+        7_518_396,
+        "82961015a7fbcdc2b73d4db73b9961544405538f4feeccefaaa8cf88fbbd6792",
+    ),
+}
 IMAGE_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
 GROWTH_OFFER_PAGE = Path("solutions/whatsapp-crm-workflow/index.html")
 GROWTH_PRIVACY_PAGE = GROWTH_OFFER_PAGE.parent / "privacy/index.html"
@@ -50,13 +58,14 @@ GROWTH_STATIC_FILES = {
 
 
 def verify_axiom_research_binary(path: Path) -> None:
-    if path.stat().st_size != AXIOM_RESEARCH_SIZE:
-        raise RuntimeError("Unexpected Axiom Research executable size")
+    expected_size, expected_sha = AXIOM_RESEARCH_BINARIES[path.name]
+    if path.stat().st_size != expected_size:
+        raise RuntimeError(f"Unexpected Axiom Research binary size for {path.name}")
 
     with path.open("rb") as binary:
         digest = hashlib.file_digest(binary, "sha256").hexdigest()
-    if digest != AXIOM_RESEARCH_SHA256:
-        raise RuntimeError("Unexpected Axiom Research executable checksum")
+    if digest != expected_sha:
+        raise RuntimeError(f"Unexpected Axiom Research binary checksum for {path.name}")
 
 
 def require_regular_file(root: Path, relative: Path) -> Path:
@@ -168,7 +177,7 @@ def main() -> None:
         download_entries = {entry.name for entry in downloads.iterdir()}
         if download_entries != set(AXIOM_DOWNLOAD_FILES):
             raise RuntimeError(
-                "axiom/downloads/ must contain only axiom-research.exe"
+                "axiom/downloads/ must contain only axiom-research.exe and axiom-research.dmg"
             )
         for name in AXIOM_DOWNLOAD_FILES:
             relative = Path("axiom") / AXIOM_DOWNLOADS / name
