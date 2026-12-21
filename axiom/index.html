@@ -67,8 +67,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="axiom.css">
+<link rel="stylesheet" href="/styles.css?v=4">
+<link rel="stylesheet" href="axiom.css?v=2">
 </head>
 <body class="axiom-page">
 
@@ -115,8 +115,8 @@
       <p class="axiom-lede-note" id="download-notice">No sign-up or access request needed. The macOS <code>.dmg</code> is signed and notarized by Apple; the Windows <code>.exe</code> is currently an <strong>unsigned evaluation version</strong>, so Windows may show a security prompt.</p>
 
       <figure class="prune-showcase">
-        <img class="prune-screenshot" src="/axiom/axiom-canvas.png" width="1916" height="1020" alt="Axiom Research Model builder workspace showing a 4-construct PLS-SEM structural model (Trust, Service quality, Satisfaction, Loyalty) with indicator assignment and paths H1–H3">
-        <figcaption class="prune-caption"><strong>Model builder workspace:</strong> Build reflective and formative constructs from local CSV, Excel, or SPSS datasets and specify structural hypotheses offline on Windows.</figcaption>
+        <img class="prune-screenshot" src="/axiom/axiom-canvas.png" width="1916" height="1020" fetchpriority="high" alt="Axiom Research Model builder workspace showing a 4-construct PLS-SEM structural model (Trust, Service quality, Satisfaction, Loyalty) with indicator assignment and paths H1–H3">
+        <figcaption class="prune-caption"><strong>Model builder workspace:</strong> Build reflective and formative constructs from local CSV, Excel, or SPSS datasets and specify structural hypotheses offline on macOS and Windows.</figcaption>
       </figure>
     </div>
   </section>
@@ -234,7 +234,7 @@
     <div class="container">
       <div class="eyebrow">Your trial</div>
       <h2 class="section-title" id="evaluation-title">Time to explore, with your results still accessible</h2>
-      <p class="section-body">Try the Windows evaluation at no cost. This early version is intended for exploring Axiom and sharing feedback.</p>
+      <p class="section-body">Try the macOS or Windows evaluation at no cost. This early version is intended for exploring Axiom and sharing feedback.</p>
 
       <div class="axiom-detail-grid">
         <article class="axiom-detail-card">
@@ -282,7 +282,7 @@
     <div class="container">
       <div class="eyebrow">Download details</div>
       <h2 class="section-title" id="integrity-title">Check the file you downloaded</h2>
-      <p class="section-body">These details identify the Windows evaluation available on this page. You can compare its checksum to confirm your download matches our file.</p>
+      <p class="section-body">These details identify the macOS and Windows evaluations available on this page. You can compare their checksums to confirm your download matches our files.</p>
 
       <div class="axiom-integrity-panel">
         <dl class="axiom-meta-list">
@@ -309,8 +309,10 @@
         </dl>
 
         <div class="axiom-verify">
-          <h3>Optional: verify with PowerShell</h3>
-          <p class="axiom-fineprint">Open PowerShell in the folder where you saved the app, then run:</p>
+          <h3>Optional: verify checksum</h3>
+          <p class="axiom-fineprint">On macOS Terminal, run:</p>
+          <pre class="axiom-code" tabindex="0"><code>shasum -a 256 ~/Downloads/axiom-research.dmg</code></pre>
+          <p class="axiom-fineprint">On Windows PowerShell, run:</p>
           <pre class="axiom-code" tabindex="0"><code>Get-FileHash -Algorithm SHA256 .\axiom-research.exe</code></pre>
           <ul class="axiom-verify-list">
             <li>Compare the returned hash with the SHA-256 value on this page.</li>
@@ -331,7 +333,7 @@
       <div class="axiom-faq">
         <details>
           <summary>Do I need an account or an invitation to download?</summary>
-          <p>No. Choose “Download for Windows” to save the app directly from this website. There is no registration form or approval step.</p>
+          <p>No. Choose “Download for macOS” or “Download for Windows” to save the app directly from this website. There is no registration form or approval step.</p>
         </details>
         <details>
           <summary>Which computers can run these downloads?</summary>
@@ -351,7 +353,7 @@
         </details>
         <details>
           <summary>How do I get help or share feedback?</summary>
-          <p>Email <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20support">info@zenith-techsphere.com</a> with your Windows version and a description of what you need help with. Please do not include sensitive research data.</p>
+          <p>Email <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20support">info@zenith-techsphere.com</a> with your OS version and a description of what you need help with. Please do not include sensitive research data.</p>
         </details>
       </div>
     </div>
@@ -377,7 +379,7 @@
     <div>
       <div class="footer-heading">Axiom Research</div>
       <div class="footer-links">
-        <a href="#download">Download for Windows</a>
+        <a href="#download">Download (macOS &amp; Windows)</a>
         <a href="#workflow">Features</a>
         <a href="#evaluation">Your trial</a>
         <a href="#integrity">File details</a>

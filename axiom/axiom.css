@@ -477,6 +477,14 @@
   color: var(--accent);
 }
 
+.axiom-download-actions .btn-secondary {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.axiom-download-actions .btn-secondary:hover {
+  border-color: var(--accent);
+}
+
 .axiom-faq {
   margin-top: 2rem;
   display: grid;
