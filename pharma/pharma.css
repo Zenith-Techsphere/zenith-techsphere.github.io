@@ -1,0 +1,776 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --navy: #0D1F35;
+  --blue: #1A4A8A;
+  --blue-mid: #2E6FBF;
+  --blue-light: #E8F1FB;
+  --accent: #C8A96E;
+  --accent-dark: #7A5A12;
+  --green: #1F5E2B;
+  --green-light: #EAF5EA;
+  --amber: #7A4B0A;
+  --amber-light: #FFF4D8;
+  --text: #1A1A1A;
+  --text-mid: #475569;
+  --border: #CBD5E1;
+  --input-border: #64748B;
+  --white: #FFFFFF;
+  --off-white: #F8FAFC;
+  --radius: 8px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--off-white);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 3px solid #0B57D0;
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 1rem;
+  z-index: 200;
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Top Site Bar */
+.site-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--navy);
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: var(--blue);
+}
+
+.btn-secondary {
+  background: var(--white);
+  color: var(--navy);
+  border-color: var(--input-border);
+}
+
+.btn-secondary:hover {
+  background: var(--blue-light);
+}
+
+.btn-success {
+  background: var(--green);
+  color: var(--white);
+}
+
+.btn-success:hover {
+  background: #174921;
+}
+
+/* Layout */
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+/* Draft / Demo Notice */
+.preview-banner {
+  background: var(--blue-light);
+  border: 1px solid #B6D2F2;
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.preview-banner p {
+  font-size: 0.9375rem;
+  color: var(--navy);
+  max-width: 68ch;
+}
+
+/* Store Selector & Customizer Disclosure */
+.builder-disclosure {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+}
+
+.builder-disclosure summary {
+  padding: 0.9rem 1.25rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.builder-disclosure summary::after {
+  content: "Show +";
+  font-size: 0.875rem;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.builder-disclosure[open] summary::after {
+  content: "Hide −";
+}
+
+.builder-body {
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.field input,
+.field select {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--text);
+}
+
+.field-hint {
+  font-size: 0.8125rem;
+  color: var(--text-mid);
+}
+
+/* Store Hero Card */
+.store-hero {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .store-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.badge-green {
+  background: var(--green-light);
+  color: var(--green);
+}
+
+.badge-amber {
+  background: var(--amber-light);
+  color: var(--amber);
+}
+
+.badge-blue {
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.store-hero h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.store-meta {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--text-mid);
+  font-size: 0.96875rem;
+}
+
+.store-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+/* Compliance Cards Grid */
+.compliance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-head h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+
+.dl-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.dl-row {
+  display: grid;
+  grid-template-columns: minmax(115px, 38%) 1fr;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.dl-row dt {
+  color: var(--text-mid);
+  font-weight: 500;
+}
+
+.dl-row dd {
+  color: var(--text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.pharmacist-box {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.pharmacist-avatar {
+  width: 76px;
+  height: 92px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--off-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pharmacist-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Counter QR Box */
+.qr-card {
+  background: var(--white);
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  min-width: 220px;
+}
+
+.qr-frame {
+  background: var(--white);
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: inline-block;
+  margin: 0.5rem auto;
+}
+
+.qr-frame svg {
+  display: block;
+  width: 156px;
+  height: 156px;
+}
+
+.qr-caption {
+  font-size: 0.8125rem;
+  color: var(--text-mid);
+  margin-bottom: 0.65rem;
+}
+
+/* Stock Section */
+.stock-section {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.stock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  justify-content: space-between;
+  margin: 1rem 0;
+}
+
+.mode-fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.mode-fieldset legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--navy);
+  padding: 0 0.35rem;
+}
+
+.radio-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.radio-choice input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  flex: 1 1 320px;
+}
+
+.search-row .field {
+  flex: 1 1 220px;
+}
+
+.csv-toolbar {
+  background: var(--off-white);
+  border: 1px dashed var(--input-border);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.status-line {
+  font-size: 0.875rem;
+  color: var(--text-mid);
+  margin-bottom: 0.75rem;
+}
+
+/* Accessible Responsive Table */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(520px, 75vh);
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.stock-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.9375rem;
+  --col-1: "Medicine / Brand";
+  --col-2: "Generic / Salt";
+  --col-3: "Manufacturer";
+  --col-4: "MRP / Unit";
+  --col-5: "Status";
+  --col-6: "PTR (Hospital)";
+  --col-7: "PTC (Patient)";
+}
+
+.stock-table caption {
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--text-mid);
+  background: var(--off-white);
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.stock-table th,
+.stock-table td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.stock-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--white);
+  font-weight: 600;
+  color: var(--navy);
+  z-index: 1;
+}
+
+.stock-table tbody tr:hover td,
+.stock-table tbody tr:hover th {
+  background: #F1F5F9;
+}
+
+.hospital-only {
+  display: none;
+}
+
+.stock-table.is-hospital .hospital-only {
+  display: table-cell;
+}
+
+@container (width < 600px) {
+  .stock-table,
+  .stock-table thead,
+  .stock-table tbody,
+  .stock-table tr,
+  .stock-table th,
+  .stock-table td {
+    display: block;
+  }
+
+  .stock-table thead {
+    display: none;
+  }
+
+  .stock-table tr {
+    margin-block-end: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+  }
+
+  .stock-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--blue-light);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stock-table td:nth-child(2)::before { content: var(--col-2) ": "; font-weight: 600; color: var(--text-mid); }
+  .stock-table td:nth-child(3)::before { content: var(--col-3) ": "; font-weight: 600; color: var(--text-mid); }
+  .stock-table td:nth-child(4)::before { content: var(--col-4) ": "; font-weight: 600; color: var(--text-mid); }
+  .stock-table td:nth-child(5)::before { content: var(--col-5) ": "; font-weight: 600; color: var(--text-mid); }
+  .stock-table.is-hospital td:nth-child(6)::before { content: var(--col-6) ": "; font-weight: 600; color: var(--text-mid); }
+  .stock-table.is-hospital td:nth-child(7)::before { content: var(--col-7) ": "; font-weight: 600; color: var(--text-mid); }
+
+  .stock-table.is-hospital .hospital-only {
+    display: block;
+  }
+}
+
+/* Turnkey Zenith Activation Section */
+.offer-card {
+  background: var(--navy);
+  color: var(--white);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (max-width: 780px) {
+  .offer-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.offer-card h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--white);
+}
+
+.offer-card p {
+  color: #E2E8F0;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.offer-list {
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  color: #F8FAFC;
+}
+
+.pricing-box {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.5);
+  border-radius: var(--radius);
+  padding: 1.15rem;
+}
+
+.pricing-box h3 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.pricing-box ul {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  margin-bottom: 1rem;
+}
+
+.site-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-mid);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Print Counter QR Standee View */
+.print-standee {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #FFFFFF;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-standee {
+    display: block !important;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 2rem;
+    border: 3px solid #0D1F35;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .print-standee h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.9rem;
+    color: #0D1F35;
+    margin-bottom: 0.35rem;
+  }
+
+  .print-standee .standee-tag {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid #0D1F35;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .print-qr-wrap {
+    margin: 1rem auto;
+    display: inline-block;
+    padding: 0.75rem;
+    border: 2px solid #0D1F35;
+  }
+
+  .print-qr-wrap svg {
+    width: 240px;
+    height: 240px;
+    display: block;
+  }
+
+  .print-details {
+    text-align: left;
+    margin-top: 1rem;
+    border-top: 1px solid #CBD5E1;
+    padding-top: 0.85rem;
+    font-size: 0.95rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+}

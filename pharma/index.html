@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UP FSDA Pharmacy Compliance Portal | Zenith Techsphere</title>
+  <meta name="description" content="Login-free UP FSDA (Order FSDA/OC/2026-27/3208) compliant public website, Form 20/21 licence card, UPPC pharmacist profile, 7-day stock table, and printable billing-counter QR standee for Uttar Pradesh medical stores.">
+  <meta property="og:title" content="UP FSDA Pharmacy Compliance Portal | Zenith Techsphere">
+  <meta property="og:description" content="Same-day public HTTPS portal, 7-day timestamped stock updater, and printable billing-counter QR code standee for UP pharmacies.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/pharma/pharma.css">
+</head>
+<body>
+  <a class="skip-link no-print" href="#main-content">Skip to main content</a>
+
+  <header class="site-header no-print">
+    <div class="nav-inner">
+      <a class="brand-link" href="/">
+        <img src="/zenith-logo.svg" alt="" width="28" height="28">
+        <span>Zenith Techsphere · UP FSDA Portal</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-secondary" href="/">Zenith Home</a>
+        <button type="button" class="btn btn-secondary" id="print-standee-btn">Print Counter QR Standee</button>
+        <a class="btn btn-primary" id="header-claim-link" href="mailto:info@zenith-techsphere.com?subject=Activate%20UP%20FSDA%20Pharmacy%20Portal">Claim This Portal (₹1,999)</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Preview Notice Banner -->
+    <section class="preview-banner no-print" aria-label="Compliance Draft Notice">
+      <p id="banner-copy">
+        <strong>UP FSDA Compliance Preview (Order FSDA/OC/2026-27/3208):</strong>
+        No login wall required. Form 20/21 licence, UPPC registered pharmacist profile, 7-day updated stock list, and printable billing-counter QR code stay live on HTTPS 24x7.
+      </p>
+      <button type="button" class="btn btn-secondary" id="copy-link-btn">Copy Store Preview Link</button>
+    </section>
+
+    <!-- Instant Store Switcher & Customizer -->
+    <details class="builder-disclosure no-print" id="customizer-details">
+      <summary>Preview Any Lucknow / UP Pharmacy (Switch Store or Edit Details Live)</summary>
+      <div class="builder-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="preset-select">Saved Lucknow Verified Previews</label>
+            <select id="preset-select" name="preset">
+              <option value="demo">Sample Retail Store — Chowk / KGMU Belt</option>
+              <optgroup label="KGMU / Chowk Cluster">
+                <option value="national">National Medical Store (Chowk)</option>
+                <option value="gomti-medicals">Gomti Medicals (Near OPD Gate, Chowk)</option>
+                <option value="sm-medical">S M Medical Store (Subhash Marg, Chowk)</option>
+                <option value="new-savitri">New Savitri Medical Store (KGMU Chowk)</option>
+              </optgroup>
+              <optgroup label="Aminabad Medicine Market">
+                <option value="ashirwad">Ashirwad Medical Store (Star Medicine Market)</option>
+                <option value="bhagwan">Bhagwan Medical Store (Ganeshganj)</option>
+                <option value="anuj">Anuj Medicals (Gautam Buddha Marg)</option>
+                <option value="ashtang">Ashtang Medicine Mall (Shri Ram Rd)</option>
+              </optgroup>
+              <optgroup label="Alambagh Cluster">
+                <option value="lucknow-medical">Lucknow Medical Store (Madhuban Nagar)</option>
+                <option value="saaral">Saaral Medical Store (Ram Nagar)</option>
+                <option value="chandra">Chandra Medical Store (Alambagh Marg)</option>
+                <option value="ssd-medical">SSD Medical Store (Kanpur Rd)</option>
+              </optgroup>
+              <optgroup label="Gomti Nagar Cluster">
+                <option value="ashish">Ashish Medical Store (Viraj Khand)</option>
+                <option value="yash">Yash Medical Store (Kisaan Bazar)</option>
+                <option value="magadh">Magadh Medical Store (Viraj Khand)</option>
+                <option value="pushplata">Dr. Pushplata Pharmacy (Vishesh Khand-3)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label for="input-name">Store / Pharmacy Name</label>
+            <input type="text" id="input-name" name="store_name" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="input-area">Premises Address</label>
+            <input type="text" id="input-area" name="address" autocomplete="street-address">
+          </div>
+          <div class="field">
+            <label for="input-phone">Store Phone / WhatsApp</label>
+            <input type="tel" id="input-phone" name="phone" inputmode="tel" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="input-dl">Drug Licence No. (Form 20 / 21)</label>
+            <input type="text" id="input-dl" name="dl" autocorrect="off" autocapitalize="characters" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="input-pharm">UPPC Pharmacist Name &amp; Reg No.</label>
+            <input type="text" id="input-pharm" name="pharmacist">
+          </div>
+          <div class="field">
+            <label for="input-photo">Preview Pharmacist Photo (Local Only)</label>
+            <input type="file" id="input-photo" accept="image/*">
+          </div>
+          <div class="field">
+            <label for="input-hours">Shop &amp; Pharmacist Duty Hours</label>
+            <input type="text" id="input-hours" name="hours">
+          </div>
+        </div>
+        <div class="store-cta-group">
+          <button type="button" class="btn btn-primary" id="apply-custom-btn">Update Preview &amp; Shareable Link</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Store Hero & Live Scannable QR Card -->
+    <section class="store-hero" aria-labelledby="store-heading">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-green">Public HTTPS · No Login Required</span>
+          <span class="badge badge-blue" id="category-badge">Retail Medical Store</span>
+          <span class="badge badge-amber" id="rating-badge" hidden></span>
+        </div>
+        <h1 id="store-heading">Aarogya Medical Store (UP FSDA Demo)</h1>
+        <div class="store-meta">
+          <p><strong>Premises Address:</strong> <span id="store-address">Shah Mina Road, Chowk, Lucknow, Uttar Pradesh 226003</span></p>
+          <p><strong>Public Contact:</strong> <a id="store-phone-link" href="tel:08562960786"><span id="store-phone">085629 60786</span></a></p>
+          <p><strong>Duty &amp; Open Hours:</strong> <span id="store-hours">9:00 AM – 10:30 PM (Monday–Sunday)</span></p>
+          <p id="maps-row" hidden><strong>Google Maps Listing:</strong> <a id="store-maps-link" href="#" target="_blank" rel="noopener">View Verified Store Location</a></p>
+        </div>
+        <div class="store-cta-group no-print">
+          <button type="button" class="btn btn-success" id="hero-print-btn">Print A4 Billing-Counter QR Standee</button>
+          <a class="btn btn-secondary" href="#stock-heading">Jump to Weekly Stock List</a>
+        </div>
+      </div>
+
+      <aside class="qr-card no-print" aria-label="Billing counter QR preview">
+        <strong style="color: var(--navy); font-size: 0.92rem;">Billing-Counter QR Standee</strong>
+        <div class="qr-frame" id="qr-container" aria-label="Scannable QR code linking to this pharmacy page"></div>
+        <p class="qr-caption">Inspectors &amp; customers scan at billing counter without any app or login.</p>
+        <p style="font-size: 0.78rem; color: var(--text-mid); word-break: break-all;" id="qr-url-label"></p>
+      </aside>
+    </section>
+
+    <!-- Mandatory Regulatory Cards -->
+    <section class="compliance-grid" aria-label="Mandatory Drug Licence and Registered Pharmacist Details">
+      <article class="card">
+        <div class="card-head">
+          <h2>Drug Licence Details (Form 20 / 21)</h2>
+          <span class="badge badge-green">Mandatory Disclosure</span>
+        </div>
+        <dl class="dl-list">
+          <div class="dl-row">
+            <dt>Licensed Firm</dt>
+            <dd id="dl-firm">Aarogya Medical Store</dd>
+          </div>
+          <div class="dl-row">
+            <dt>Licence Form Nos.</dt>
+            <dd id="dl-number">UP-LKO-20/2026-DRAFT · UP-LKO-21/2026-DRAFT</dd>
+          </div>
+          <div class="dl-row">
+            <dt>Valid Upto</dt>
+            <dd id="dl-validity">To be updated upon store onboarding</dd>
+          </div>
+          <div class="dl-row">
+            <dt>Licence Authority</dt>
+            <dd>Assistant Commissioner (Drugs), UP FSDA, Lucknow</dd>
+          </div>
+          <div class="dl-row">
+            <dt>Portal Status</dt>
+            <dd>Public HTTPS · Order FSDA/OC/2026-27/3208 Format</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Registered Pharmacist On Duty</h2>
+          <span class="badge badge-blue">UPPC Verified Slot</span>
+        </div>
+        <div class="pharmacist-box">
+          <div class="pharmacist-avatar" id="pharmacist-avatar">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.6" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+            </svg>
+          </div>
+          <dl class="dl-list">
+            <div class="dl-row">
+              <dt>Pharmacist Name</dt>
+              <dd id="pharm-name">Shri R. K. Verma (Demo Entry)</dd>
+            </div>
+            <div class="dl-row">
+              <dt>UPPC Reg. No.</dt>
+              <dd id="pharm-reg">UPPC-00000 (Replace on Activation)</dd>
+            </div>
+            <div class="dl-row">
+              <dt>Duty Hours</dt>
+              <dd id="pharm-hours">9:00 AM – 10:30 PM</dd>
+            </div>
+            <div class="dl-row">
+              <dt>Photo Status</dt>
+              <dd id="pharm-photo-status">Slot ready (Upload local photo above to test)</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    </section>
+
+    <!-- 7-Day Stock Availability & Hospital PTR/PTC Table -->
+    <section class="stock-section" aria-labelledby="stock-heading">
+      <div class="card-head">
+        <h2 id="stock-heading">Public Weekly Medicine Stock Register</h2>
+        <span class="badge badge-green" id="stock-updated-badge">Updated: 23 Dec 2026 (Within 7-Day Limit)</span>
+      </div>
+
+      <div class="stock-controls no-print">
+        <search>
+          <div class="search-row">
+            <div class="field">
+              <label for="stock-search">Search Medicine, Generic Salt, or Company</label>
+              <input type="search" id="stock-search" name="q" placeholder="e.g. Paracetamol, Metformin, Cipla..." autocorrect="off" autocapitalize="none" spellcheck="false">
+            </div>
+          </div>
+        </search>
+
+        <fieldset class="mode-fieldset">
+          <legend>Pharmacy Type (UP FSDA Format)</legend>
+          <label class="radio-choice">
+            <input type="radio" name="store-mode" value="retail" checked>
+            <span>Retail Chemist (Stock + MRP)</span>
+          </label>
+          <label class="radio-choice">
+            <input type="radio" name="store-mode" value="hospital">
+            <span>Hospital Pharmacy (+ Manufacturer, PTR &amp; PTC)</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="csv-toolbar no-print">
+        <div>
+          <label for="csv-upload" style="font-weight: 600; color: var(--navy); display: block; margin-bottom: 0.25rem;">
+            Test 10-Second Marg ERP / Vyapar / Excel CSV Stock Refresh
+          </label>
+          <input type="file" id="csv-upload" accept=".csv,.txt">
+        </div>
+        <button type="button" class="btn btn-secondary" id="download-sample-csv">Download Sample Marg CSV</button>
+      </div>
+
+      <p class="status-line" id="stock-status" role="status" aria-live="polite">
+        Showing 8 sample medicines. Upload your billing software CSV to test automatic 7-day timestamping.
+      </p>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="stock-heading">
+        <table class="stock-table" id="stock-table">
+          <caption>
+            Mandatory weekly public inventory under UP FSDA Circular FSDA/OC/2026-27/3208. Notice: Sample preview items shown below until store CSV is synced.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Medicine / Brand</th>
+              <th scope="col">Generic / Salt</th>
+              <th scope="col">Manufacturer</th>
+              <th scope="col">MRP / Pack</th>
+              <th scope="col">Availability</th>
+              <th scope="col" class="hospital-only">PTR (₹)</th>
+              <th scope="col" class="hospital-only">PTC (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="stock-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Conversion / Activation Block -->
+    <section class="offer-card no-print" aria-labelledby="activate-heading">
+      <div>
+        <h2 id="activate-heading">Want This Live On Your Own Pharmacy URL Today?</h2>
+        <p>
+          Local web agencies charge ₹8,000–₹15,000 and take 2–3 weeks. Zenith Techsphere deploys your official
+          login-free HTTPS portal, printable billing-counter QR standee, and weekly Excel/Marg stock updater on
+          the <strong>same day</strong>—so Drug Inspector visits become effortless.
+        </p>
+        <ul class="offer-list">
+          <li>✓ Same-day setup with your real Form 20/21 licence &amp; UPPC pharmacist photo</li>
+          <li>✓ Print-ready A4/A5 acrylic counter QR standee included free</li>
+          <li>✓ Update 1,000+ medicines in 10 seconds directly from Marg ERP / Vyapar / Excel CSV</li>
+          <li>✓ Official GST invoice from Zenith Techsphere Pvt. Ltd. (CIN U62091TS2024PTC189853)</li>
+        </ul>
+      </div>
+
+      <div class="pricing-box">
+        <h3>Transparent Compliance Plans (Ex-GST)</h3>
+        <ul>
+          <li><strong>Retail Medical Store Starter:</strong> ₹1,999 one-time setup + ₹299/mo (or ₹2,499/yr)</li>
+          <li><strong>Hospital Pharmacy (PTR + PTC):</strong> ₹4,999 one-time setup + ₹799/mo</li>
+          <li><strong>District Association / Wholesaler (20+ Stores):</strong> ₹999 per store</li>
+        </ul>
+        <a class="btn btn-success" id="activate-email-btn" href="mailto:info@zenith-techsphere.com?subject=Activate%20UP%20FSDA%20Pharmacy%20Portal" style="width: 100%;">
+          Activate This Store via Zenith Techsphere
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Billing Counter Standee -->
+  <section class="print-standee" aria-hidden="true">
+    <span class="standee-tag">UP FSDA MANDATORY PUBLIC PORTAL · NO LOGIN REQUIRED</span>
+    <h1 id="print-store-name">Aarogya Medical Store</h1>
+    <p id="print-store-address">Shah Mina Road, Chowk, Lucknow, Uttar Pradesh 226003</p>
+    <div class="print-qr-wrap" id="print-qr-container"></div>
+    <p style="font-weight: 700; font-size: 1.05rem;">Scan with Mobile Camera to View:</p>
+    <p>Drug Licence Details · Registered Pharmacist Profile · Weekly Updated Stock List</p>
+    <div class="print-details">
+      <p><strong>Public URL:</strong> <span id="print-url"></span></p>
+      <p><strong>Drug Licence No.:</strong> <span id="print-dl"></span></p>
+      <p><strong>Registered Pharmacist:</strong> <span id="print-pharm"></span></p>
+      <p><strong>Store Phone:</strong> <span id="print-phone"></span></p>
+    </div>
+  </section>
+
+  <footer class="site-footer no-print">
+    <span>Draft UP FSDA Compliance Showcase · Built by Zenith Techsphere Private Limited</span>
+    <span>Contact: <a href="mailto:info@zenith-techsphere.com">info@zenith-techsphere.com</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
+  </footer>
+
+  <script src="/pharma/qrcodegen.js"></script>
+  <script>
+    (function () {
+      const PRESETS = {
+        demo: {
+          name: "Aarogya Medical Store (Sample Portal)",
+          address: "Shah Mina Road, Chowk, Lucknow, Uttar Pradesh 226003",
+          phone: "085629 60786",
+          hours: "9:00 AM – 10:30 PM (Monday–Sunday)",
+          rating: "Demo Preview · Sample Template",
+          dl: "UP-LKO-20/2026-DEMO · UP-LKO-21/2026-DEMO",
+          pharm: "Shri R. K. Verma · Reg: UPPC-00000 (Sample)",
+          mapsUrl: "",
+          mode: "retail"
+        },
+        national: {
+          name: "National Medical Store",
+          address: "VW86+5G2, Tulsidas Marg, Chowk, Lucknow, Uttar Pradesh 226003",
+          phone: "085629 60786",
+          hours: "Open daily · Closes 11:00 PM",
+          rating: "4.4 ★ (30 Google reviews) · KGMU Chowk",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/National+Medical+Store/data=!4m7!3m6!1s0x399bfdef0da08107:0x726b05668e65bf7a!8m2!3d26.865386!4d80.9112588!16s%2Fg%2F1tc_t_nc!19sChIJB4GgDe_9mzkRer9ljmYFa3I",
+          mode: "retail"
+        },
+        "gomti-medicals": {
+          name: "Gomti Medicals",
+          address: "Mazar, Shahmeena Rd, near OPD Gate, Chowk, Lucknow, Uttar Pradesh 226003",
+          phone: "093367 12613",
+          hours: "Open daily · Closes 8:30 PM",
+          rating: "4.2 ★ (5 Google reviews) · Near KGMU OPD Gate",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Gomti+Medicals/data=!4m7!3m6!1s0x399bfdfad0dc049b:0xfa43e57245febdab!8m2!3d26.8652045!4d80.9128253!16s%2Fg%2F1vrq819v!19sChIJmwTc0Pr9mzkRq73-RXLlQ_o",
+          mode: "retail"
+        },
+        "sm-medical": {
+          name: "S M Medical Store Fakir Mohd. Kothi",
+          address: "215/3, Fakir Mohammad Manzil, Subhash Marg, Raja Bazar, Chowk, Lucknow, Uttar Pradesh 226003",
+          phone: "089601 61446",
+          hours: "Open daily · Closes 10:30 PM",
+          rating: "4.5 ★ (11 Google reviews) · Chowk",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/S+M+MEDICAL+STORE+FAKIR+MOHD.+KOTHI/data=!4m7!3m6!1s0x399bfde938f00305:0x7d34b0ed11347794!8m2!3d26.8622037!4d80.9136254!16s%2Fg%2F11df0qr_x_!19sChIJBQPwOOn9mzkRlHc0Ee2wNH0",
+          mode: "retail"
+        },
+        "new-savitri": {
+          name: "New Savitri Medical Store",
+          address: "Shop No - 3 LGF, Naya Bazar Soniya Gandhi Market, KGMU Chowk, near Charak Chauraha, Lucknow 226003",
+          phone: "098125 55104",
+          hours: "Open daily · Closes 11:00 PM",
+          rating: "KGMU Charak Chauraha · Verified Phone",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/New+Savitri+Medical+Store/data=!4m7!3m6!1s0x399bfd9a8154bd29:0xd97f4ec286175de0!8m2!3d26.8666953!4d80.9119338!16s%2Fg%2F11zd1f7hv8!19sChIJKb1UgZr9mzkR4F0XhsJOf9k",
+          mode: "retail"
+        },
+        ashirwad: {
+          name: "Ashirwad Medical Store",
+          address: "Singhal Traders, Shop-1, Star Medicine Market, Gautam Buddha Marg, Nazirabad, Aminabad, Lucknow 226001",
+          phone: "073478 67373",
+          hours: "Open daily · Closes 11:00 PM",
+          rating: "3.3 ★ (24 Google reviews) · Star Medicine Market",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Ashirwad+Medical+Store/data=!4m7!3m6!1s0x399bfdba81d9b623:0xc9d7aaa63620697b!8m2!3d26.8463637!4d80.9298248!16s%2Fg%2F1tdfx3k1!19sChIJI7bZgbr9mzkRe2kgNqaq18k",
+          mode: "retail"
+        },
+        bhagwan: {
+          name: "Bhagwan Medical Store",
+          address: "307 Ganesh Ganj Road, Ganeshganj, Aminabad, Lucknow, Uttar Pradesh 226018",
+          phone: "099568 46004",
+          hours: "Open daily · Closes 10:00 PM",
+          rating: "4.7 ★ (10 Google reviews) · Aminabad",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Bhagwan+Medical+Store/data=!4m7!3m6!1s0x399bfdb658df0997:0xcd6493c12d763e17!8m2!3d26.8409686!4d80.922652!16s%2Fg%2F1tsyn5m5!19sChIJlwnfWLb9mzkRFz52LcGTZM0",
+          mode: "retail"
+        },
+        anuj: {
+          name: "Anuj Medicals",
+          address: "2, Gautam Buddha Marg, Nazirabad, Ghasyari Mandi, Kaiser Bagh, Lucknow, Uttar Pradesh 226001",
+          phone: "073989 51960",
+          hours: "Open daily · Closes 2:00 AM",
+          rating: "4.9 ★ (85 Google reviews) · Aminabad / Kaiser Bagh",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Anuj+Medicals/data=!4m7!3m6!1s0x399bfda59c50bb51:0xc777a6af6d32fcd1!8m2!3d26.8494692!4d80.931163!16s%2Fg%2F11hst1jx1c!19sChIJUbtQnKX9mzkR0fwyba-md8c",
+          mode: "retail"
+        },
+        ashtang: {
+          name: "Ashtang Medicine Mall",
+          address: "Shri Ram Rd, Mohan Market, Kamla Market, Swadeshi Market, Aminabad, Lucknow, Uttar Pradesh 226018",
+          phone: "0522 406 8374",
+          hours: "Standard Market Hours",
+          rating: "4.6 ★ (33 Google reviews) · Aminabad",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Ashtang+Medicine+Mall/data=!4m7!3m6!1s0x399bfdb756ee9567:0x37e390d1c41c89f9!8m2!3d26.8462516!4d80.9265319!16s%2Fg%2F1th47t9v!19sChIJZ5XuVrf9mzkR-YkcxNGQ4zc",
+          mode: "retail"
+        },
+        "lucknow-medical": {
+          name: "Lucknow Medical Store",
+          address: "Shop Number 5, Madhuban Nagar, Alambagh, Lucknow, Uttar Pradesh 226005",
+          phone: "097958 74121",
+          hours: "Open daily · Closes 11:00 PM",
+          rating: "4.4 ★ (26 Google reviews) · Alambagh",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Lucknow+Medical+Store/data=!4m7!3m6!1s0x399bfc183b88740b:0x18adb67112632d37!8m2!3d26.8081976!4d80.9089308!16s%2Fg%2F1pp2tyd81!19sChIJC3SIOxj8mzkRNy1jEnG2rRg",
+          mode: "retail"
+        },
+        saaral: {
+          name: "Saaral Medical Store",
+          address: "551Jha/153, Ram Nagar, Alambagh, Lucknow, Uttar Pradesh 226005",
+          phone: "094507 71713",
+          hours: "Standard Pharmacy Hours",
+          rating: "4.6 ★ (27 Google reviews) · Ram Nagar, Alambagh",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Saaral+Medical+Store/data=!4m7!3m6!1s0x399bfc1fe10620d5:0x19c3654e1b5975c7!8m2!3d26.8082579!4d80.8990217!16s%2Fg%2F1tvw3bkh!19sChIJ1SAG4R_8mzkRx3VZG05lwxk",
+          mode: "retail"
+        },
+        chandra: {
+          name: "Chandra Medical Store",
+          address: "Alambagh Marg, Alambagh, Lucknow, Uttar Pradesh 226005",
+          phone: "070078 27604",
+          hours: "Standard Pharmacy Hours",
+          rating: "4.6 ★ (8 Google reviews) · Alambagh",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Chandra+Medical+Store/data=!4m7!3m6!1s0x399bfc20ff412499:0xc02dc61b179a7949!8m2!3d26.8128526!4d80.90137!16s%2Fg%2F12lv0bq7n!19sChIJmSRB_yD8mzkRSXmaFxvGLcA",
+          mode: "retail"
+        },
+        "ssd-medical": {
+          name: "SSD Medical Store",
+          address: "496, Kanpur Rd, Ram Nagar, Alambagh, Lucknow, Uttar Pradesh 226005",
+          phone: "094519 13295",
+          hours: "Standard Pharmacy Hours",
+          rating: "4.6 ★ (16 Google reviews) · Kanpur Rd, Alambagh",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/SSD+MEDICAL+STORE/data=!4m7!3m6!1s0x399bfc1ffb3266e7:0x5021ab5b67c5d6c3!8m2!3d26.8089675!4d80.899417!16s%2Fg%2F1tf38yt5!19sChIJ52Yy-x_8mzkRw9bFZ1urIVA",
+          mode: "retail"
+        },
+        ashish: {
+          name: "Ashish Medical Store",
+          address: "LGF-03, Near Hahnemann Chauraha Rd, Viraj Khand-4, Gomti Nagar, Lucknow, Uttar Pradesh 226010",
+          phone: "0522 430 3331",
+          hours: "Open daily · Closes 10:00 PM",
+          rating: "4.3 ★ (60 Google reviews) · Gomti Nagar",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Ashish+Medical+Store/data=!4m7!3m6!1s0x399be2fabcef9603:0x8f5dbc5eefab5003!8m2!3d26.8516047!4d81.0227963!16s%2Fg%2F12hm6rg4p!19sChIJA5bvvPrimzkRA1Cr7168XY8",
+          mode: "retail"
+        },
+        yash: {
+          name: "Yash Medical Store",
+          address: "Shop No-S-87, Kisaan Bazar, opp. One Awadh Mall, Vibhuti Khand, Gomti Nagar, Lucknow 226010",
+          phone: "088744 01799",
+          hours: "Open daily · Closes 11:00 PM",
+          rating: "4.1 ★ (24 Google reviews) · Vibhuti Khand, Gomti Nagar",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Yash+Medical+Store/data=!4m7!3m6!1s0x399be2beffffff93:0x945afcdfbd700ed5!8m2!3d26.8616727!4d81.009156!16s%2Fg%2F11dyzdwmgc!19sChIJk____77imzkR1Q5wvd_8WpQ",
+          mode: "retail"
+        },
+        magadh: {
+          name: "Magadh Medical Store",
+          address: "Shop No. 5, 6 Vijay Shree Crescent CP-69, Viraj Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010",
+          phone: "088409 45188",
+          hours: "Standard Pharmacy Hours",
+          rating: "4.4 ★ (51 Google reviews) · Viraj Khand, Gomti Nagar",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/Magadh+Medical+Store/data=!4m7!3m6!1s0x399be3e608afc101:0x25e09bc8c5f5163d!8m2!3d26.8516597!4d81.0221695!16s%2Fg%2F11mtrkv351!19sChIJAcGvCObjmzkRPRb1xcib4CU",
+          mode: "retail"
+        },
+        pushplata: {
+          name: "Dr. Pushplata Pharmacy",
+          address: "Shop-7, Vishesh Khand-3, Gomti Nagar Yojana, LDA Market, Lucknow, Uttar Pradesh 226010",
+          phone: "091517 78888",
+          hours: "Open 24 hours",
+          rating: "4.0 ★ (86 Google reviews) · 24-Hr Gomti Nagar",
+          dl: "Form 20 / 21 Slot — Fill Existing DL No.",
+          pharm: "Registered Pharmacist Slot — Add Name & UPPC Reg No.",
+          mapsUrl: "https://www.google.com/maps/place/DR.+PUSHPLATA+PHARMACY/data=!4m7!3m6!1s0x399be3fcf75f6441:0x6457b74ec8c7bbab!8m2!3d26.8668794!4d81.0174912!16s%2Fg%2F11j0072kzq!19sChIJQWRf9_zjmzkRq7vHyE63V2Q",
+          mode: "hospital"
+        }
+      };
+
+      const DEFAULT_STOCK = [
+        { brand: "Dolo 650 Tablet (15s)", salt: "Paracetamol 650 mg", mfr: "Micro Labs Ltd", mrp: "₹34", status: "In Stock", ptr: "₹24.10", ptc: "₹30.60" },
+        { brand: "Augmentin 625 Duo (10s)", salt: "Amoxycillin 500 mg + Clavulanic Acid 125 mg", mfr: "GSK Pharmaceuticals", mrp: "₹201", status: "In Stock", ptr: "₹143.50", ptc: "₹181.00" },
+        { brand: "Pan-D Capsule PR (15s)", salt: "Pantoprazole 40 mg + Domperidone 30 mg", mfr: "Alkem Laboratories", mrp: "₹214", status: "In Stock", ptr: "₹152.80", ptc: "₹192.60" },
+        { brand: "Glycomet-GP 2 Tablet (15s)", salt: "Glimepiride 2 mg + Metformin 500 mg", mfr: "USV Pvt Ltd", mrp: "₹206", status: "In Stock", ptr: "₹147.10", ptc: "₹185.40" },
+        { brand: "Telma 40 Tablet (15s)", salt: "Telmisartan 40 mg", mfr: "Glenmark Pharmaceuticals", mrp: "₹185", status: "In Stock", ptr: "₹132.00", ptc: "₹166.50" },
+        { brand: "Azithral 500 Tablet (5s)", salt: "Azithromycin 500 mg", mfr: "Alembic Pharmaceuticals", mrp: "₹132", status: "In Stock", ptr: "₹94.20", ptc: "₹118.80" },
+        { brand: "Shelcal 500 Tablet (15s)", salt: "Calcium 500 mg + Vitamin D3 250 IU", mfr: "Torrent Pharmaceuticals", mrp: "₹159", status: "Low Stock", ptr: "₹113.50", ptc: "₹143.10" },
+        { brand: "Montair LC Tablet (15s)", salt: "Montelukast 10 mg + Levocetirizine 5 mg", mfr: "Cipla Ltd", mrp: "₹356", status: "In Stock", ptr: "₹254.00", ptc: "₹320.40" }
+      ];
+
+      let currentRows = DEFAULT_STOCK.slice();
+      let currentPresetKey = "demo";
+
+      const el = (id) => document.getElementById(id);
+
+      function buildSvgQr(url, container) {
+        container.textContent = "";
+        if (typeof qrcodegen === "undefined") {
+          container.textContent = "QR unavailable";
+          return;
+        }
+        const qr = qrcodegen.QrCode.encodeText(url, qrcodegen.QrCode.Ecc.MEDIUM);
+        const margin = 2;
+        const viewSize = qr.size + margin * 2;
+        const ops = [];
+        for (let y = 0; y < qr.size; y++) {
+          let start = null;
+          for (let x = 0; x < qr.size; x++) {
+            const on = qr.getModule(x, y);
+            if (!on && start !== null) {
+              ops.push("M" + (start + margin) + " " + (y + margin) + "h" + (x - start) + "v1H" + (start + margin) + "z");
+              start = null;
+            } else if (on && start === null) {
+              start = x;
+            }
+          }
+          if (start !== null) {
+            ops.push("M" + (start + margin) + " " + (y + margin) + "h" + (qr.size - start) + "v1H" + (start + margin) + "z");
+          }
+        }
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 " + viewSize + " " + viewSize);
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "QR code for " + url);
+        const bg = document.createElementNS(ns, "rect");
+        bg.setAttribute("width", String(viewSize));
+        bg.setAttribute("height", String(viewSize));
+        bg.setAttribute("fill", "#FFFFFF");
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", ops.join(""));
+        path.setAttribute("fill", "#0D1F35");
+        svg.appendChild(bg);
+        svg.appendChild(path);
+        container.appendChild(svg);
+      }
+
+      function renderTable() {
+        const query = el("stock-search").value.trim().toLowerCase();
+        const isHospital = document.querySelector('input[name="store-mode"]:checked').value === "hospital";
+        const table = el("stock-table");
+        table.classList.toggle("is-hospital", isHospital);
+        el("category-badge").textContent = isHospital ? "Hospital Pharmacy (PTR / PTC Enabled)" : "Retail Medical Store (Form 20 / 21)";
+
+        const tbody = el("stock-tbody");
+        tbody.textContent = "";
+
+        const filtered = currentRows.filter((row) => {
+          if (!query) return true;
+          return (row.brand + " " + row.salt + " " + row.mfr).toLowerCase().includes(query);
+        });
+
+        filtered.forEach((row) => {
+          const tr = document.createElement("tr");
+
+          const th = document.createElement("th");
+          th.scope = "row";
+          th.textContent = row.brand;
+          tr.appendChild(th);
+
+          const cells = [
+            { text: row.salt, extraClass: "" },
+            { text: row.mfr, extraClass: "" },
+            { text: row.mrp, extraClass: "" },
+            { text: row.status, extraClass: "" },
+            { text: row.ptr, extraClass: "hospital-only" },
+            { text: row.ptc, extraClass: "hospital-only" }
+          ];
+          cells.forEach((c) => {
+            const td = document.createElement("td");
+            td.textContent = c.text;
+            if (c.extraClass) td.className = c.extraClass;
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        el("stock-status").textContent = "Showing " + filtered.length + " of " + currentRows.length + " stock rows (" + (isHospital ? "Hospital PTR/PTC mode" : "Retail store mode") + ").";
+      }
+
+      function parseCsvRows(text) {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) return [];
+        const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+        const findCol = (patterns, fallback) => {
+          const idx = headers.findIndex((h) => patterns.some((p) => h.includes(p)));
+          return idx >= 0 ? idx : fallback;
+        };
+        const iBrand = findCol(["brand", "medicine", "item", "name", "product"], 0);
+        const iSalt = findCol(["salt", "generic", "composition"], 1);
+        const iMfr = findCol(["mfr", "manuf", "company", "make"], 2);
+        const iMrp = findCol(["mrp", "price", "rate"], 3);
+        const iStatus = findCol(["status", "qty", "stock", "avail"], 4);
+        const iPtr = findCol(["ptr"], 5);
+        const iPtc = findCol(["ptc"], 6);
+
+        return lines.slice(1).map((line) => {
+          const cols = line.split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
+          return {
+            brand: cols[iBrand] || "Unnamed Item",
+            salt: cols[iSalt] || "As labelled",
+            mfr: cols[iMfr] || "Standard Mfr",
+            mrp: cols[iMrp] || "As per pack",
+            status: cols[iStatus] || "In Stock",
+            ptr: cols[iPtr] || "—",
+            ptc: cols[iPtc] || "—"
+          };
+        });
+      }
+
+      function renderStore(state) {
+        el("store-heading").textContent = state.name;
+        el("store-address").textContent = state.address;
+        el("store-phone").textContent = state.phone;
+        el("store-phone-link").href = "tel:" + state.phone.replace(/\s+/g, "");
+        el("store-hours").textContent = state.hours;
+        el("dl-firm").textContent = state.name;
+        el("dl-number").textContent = state.dl;
+        el("pharm-hours").textContent = state.hours;
+
+        const pharmParts = state.pharm.split("·");
+        el("pharm-name").textContent = (pharmParts[0] || state.pharm).trim();
+        el("pharm-reg").textContent = (pharmParts[1] || "UPPC Registration Slot").trim();
+
+        const ratingBadge = el("rating-badge");
+        if (state.rating) {
+          ratingBadge.textContent = state.rating;
+          ratingBadge.hidden = false;
+        } else {
+          ratingBadge.hidden = true;
+        }
+
+        const mapsRow = el("maps-row");
+        if (state.mapsUrl) {
+          el("store-maps-link").href = state.mapsUrl;
+          mapsRow.hidden = false;
+        } else {
+          mapsRow.hidden = true;
+        }
+
+        const bannerCopy = el("banner-copy");
+        bannerCopy.textContent = "";
+        const strong = document.createElement("strong");
+        strong.textContent = "UP FSDA Compliance Preview — " + state.name + ": ";
+        bannerCopy.appendChild(strong);
+        bannerCopy.appendChild(document.createTextNode("Prepared for inspection readiness (Order FSDA/OC/2026-27/3208). No login wall, 7-day stock register, and billing-counter QR standee ready."));
+
+        // Sync inputs
+        el("input-name").value = state.name;
+        el("input-area").value = state.address;
+        el("input-phone").value = state.phone;
+        el("input-dl").value = state.dl;
+        el("input-pharm").value = state.pharm;
+        el("input-hours").value = state.hours;
+
+        const shareUrl = window.location.href;
+        el("qr-url-label").textContent = shareUrl;
+        buildSvgQr(shareUrl, el("qr-container"));
+        buildSvgQr(shareUrl, el("print-qr-container"));
+
+        // Print standee sync
+        el("print-store-name").textContent = state.name;
+        el("print-store-address").textContent = state.address;
+        el("print-url").textContent = shareUrl;
+        el("print-dl").textContent = state.dl;
+        el("print-pharm").textContent = state.pharm;
+        el("print-phone").textContent = state.phone;
+
+        // Mailto sync
+        const subject = encodeURIComponent("Activate UP FSDA Portal: " + state.name);
+        const body = encodeURIComponent("Namaste Zenith Techsphere team,\n\nPlease activate the UP FSDA compliance portal for:\nStore: " + state.name + "\nPhone: " + state.phone + "\nPreview URL: " + shareUrl + "\n");
+        const mailHref = "mailto:info@zenith-techsphere.com?subject=" + subject + "&body=" + body;
+        el("header-claim-link").href = mailHref;
+        el("activate-email-btn").href = mailHref;
+
+        document.title = state.name + " — UP FSDA Public Compliance Portal";
+      }
+
+      function loadFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const key = params.get("s") || "demo";
+        currentPresetKey = PRESETS[key] ? key : "demo";
+        const base = Object.assign({}, PRESETS[currentPresetKey]);
+
+        if (params.get("name")) base.name = params.get("name");
+        if (params.get("area")) base.address = params.get("area");
+        if (params.get("phone")) base.phone = params.get("phone");
+        if (params.get("dl")) base.dl = params.get("dl");
+        if (params.get("pharm")) base.pharm = params.get("pharm");
+        if (params.get("hours")) base.hours = params.get("hours");
+
+        const modeParam = params.get("mode") || base.mode || "retail";
+        const modeRadio = document.querySelector('input[name="store-mode"][value="' + (modeParam === "hospital" ? "hospital" : "retail") + '"]');
+        if (modeRadio) modeRadio.checked = true;
+
+        el("preset-select").value = currentPresetKey;
+        renderStore(base);
+        renderTable();
+      }
+
+      el("preset-select").addEventListener("change", (ev) => {
+        const nextKey = ev.target.value;
+        const nextUrl = new URL(window.location.href);
+        nextUrl.search = nextKey === "demo" ? "" : "?s=" + encodeURIComponent(nextKey);
+        window.history.replaceState({}, "", nextUrl.toString());
+        loadFromUrl();
+      });
+
+      el("apply-custom-btn").addEventListener("click", () => {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.search = "";
+        if (currentPresetKey !== "demo") nextUrl.searchParams.set("s", currentPresetKey);
+        nextUrl.searchParams.set("name", el("input-name").value.trim() || "Medical Store");
+        nextUrl.searchParams.set("area", el("input-area").value.trim() || "Lucknow, Uttar Pradesh");
+        nextUrl.searchParams.set("phone", el("input-phone").value.trim() || "");
+        nextUrl.searchParams.set("dl", el("input-dl").value.trim() || "");
+        nextUrl.searchParams.set("pharm", el("input-pharm").value.trim() || "");
+        nextUrl.searchParams.set("hours", el("input-hours").value.trim() || "");
+        const modeVal = document.querySelector('input[name="store-mode"]:checked').value;
+        if (modeVal === "hospital") nextUrl.searchParams.set("mode", "hospital");
+        window.history.replaceState({}, "", nextUrl.toString());
+        loadFromUrl();
+      });
+
+      el("input-photo").addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const box = el("pharmacist-avatar");
+          box.textContent = "";
+          const img = document.createElement("img");
+          img.src = String(reader.result);
+          img.alt = "Uploaded pharmacist preview portrait";
+          box.appendChild(img);
+          el("pharm-photo-status").textContent = "Preview image loaded locally (" + file.name + ")";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el("stock-search").addEventListener("input", renderTable);
+      document.querySelectorAll('input[name="store-mode"]').forEach((r) => {
+        r.addEventListener("change", renderTable);
+      });
+
+      el("csv-upload").addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseCsvRows(String(reader.result || ""));
+          if (parsed.length > 0) {
+            currentRows = parsed;
+            const nowStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+            el("stock-updated-badge").textContent = "Updated: " + nowStr + " (CSV Live Synced)";
+            renderTable();
+          } else {
+            el("stock-status").textContent = "Could not parse rows from " + file.name + ". Use headers: Brand,Generic,Manufacturer,MRP,Status,PTR,PTC";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      el("download-sample-csv").addEventListener("click", () => {
+        const rows = ["Brand,Generic,Manufacturer,MRP,Status,PTR,PTC"]
+          .concat(DEFAULT_STOCK.map((r) => [r.brand, r.salt, r.mfr, r.mrp, r.status, r.ptr, r.ptc].map((v) => '"' + v.replace(/"/g, '""') + '"').join(",")));
+        const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "marg-weekly-stock-sample.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      const triggerPrint = () => window.print();
+      el("print-standee-btn").addEventListener("click", triggerPrint);
+      el("hero-print-btn").addEventListener("click", triggerPrint);
+
+      el("copy-link-btn").addEventListener("click", async () => {
+        const btn = el("copy-link-btn");
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          btn.textContent = "Copied Link!";
+          setTimeout(() => { btn.textContent = "Copy Store Preview Link"; }, 1800);
+        } catch (_) {
+          btn.textContent = "Copy from Address Bar";
+        }
+      });
+
+      loadFromUrl();
+    })();
+  </script>
+</body>
+</html>
