@@ -422,6 +422,10 @@ a {
   min-width: 220px;
 }
 
+.qr-card > strong {
+  display: block;
+}
+
 .qr-frame {
   background: var(--white);
   padding: 0.5rem;
