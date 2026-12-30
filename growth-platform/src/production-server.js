@@ -28,6 +28,11 @@ import {
 import { loadConfig, validateProductionConfig } from './config.js';
 import { openDatabase } from './database.js';
 import { seedDemoLeads } from './demo-seed.js';
+import {
+  OpsNotFoundError, OpsValidationError,
+  createComplianceItem, createExperiment, getOpsOverview,
+  recordLedgerEntry, updateComplianceItem, updateExperiment,
+} from './ops-service.js';
 import { createRateLimiter } from './rate-limiter.js';
 import { verifyTurnstile } from './turnstile-service.js';
 
@@ -40,6 +45,7 @@ const files = new Map([
   ['/', ['index.html', true]], ['/app.js', ['app.js', true]], ['/styles.css', ['styles.css', true]],
   ['/crm', ['crm.html', true]], ['/crm/', ['crm.html', true]], ['/crm.js', ['crm.js', true]], ['/crm.css', ['crm.css', true]],
   ['/campaigns', ['campaigns.html', true]], ['/campaigns/', ['campaigns.html', true]], ['/campaigns.js', ['campaigns.js', true]], ['/campaigns.css', ['campaigns.css', true]],
+  ['/ops', ['ops.html', true]], ['/ops/', ['ops.html', true]], ['/ops.js', ['ops.js', true]], ['/ops.css', ['ops.css', true]],
   ['/auth-client.js', ['auth-client.js', false]], ['/login', ['login.html', false]], ['/login/', ['login.html', false]], ['/login.js', ['login.js', false]], ['/login.css', ['login.css', false]],
   ['/solutions/whatsapp-crm-workflow', ['offer.html', false]], ['/solutions/whatsapp-crm-workflow/', ['offer.html', false]],
   ['/growth/offer.js', ['offer.js', false]], ['/growth/offer.css', ['offer.css', false]], ['/growth/growth-config.js', ['growth-config.js', false]], ['/privacy', ['privacy.html', false]], ['/privacy/', ['privacy.html', false]],
@@ -123,8 +129,8 @@ function handleError(request, response, config, error) {
     : {};
   if (error instanceof AuthenticationError) return sendJson(response, config, 401, { error: 'unauthorized', message: error.message }, corsHeaders);
   if (error instanceof AuthorizationError) return sendJson(response, config, 403, { error: 'forbidden', message: error.message }, corsHeaders);
-  if (error instanceof BudgetValidationError || error instanceof AcquisitionValidationError || error instanceof CampaignValidationError || error instanceof AnalyticsValidationError) return sendJson(response, config, 400, { error: 'validation_error', message: error.message }, corsHeaders);
-  if (error instanceof AcquisitionNotFoundError || error instanceof BudgetNotFoundError || error instanceof CampaignNotFoundError) return sendJson(response, config, 404, { error: 'not_found', message: error.message }, corsHeaders);
+  if (error instanceof BudgetValidationError || error instanceof AcquisitionValidationError || error instanceof CampaignValidationError || error instanceof AnalyticsValidationError || error instanceof OpsValidationError) return sendJson(response, config, 400, { error: 'validation_error', message: error.message }, corsHeaders);
+  if (error instanceof AcquisitionNotFoundError || error instanceof BudgetNotFoundError || error instanceof CampaignNotFoundError || error instanceof OpsNotFoundError) return sendJson(response, config, 404, { error: 'not_found', message: error.message }, corsHeaders);
   if (error instanceof BudgetConflictError || error instanceof AcquisitionConflictError || error instanceof CampaignConflictError) return sendJson(response, config, 409, { error: 'conflict', message: error.message }, corsHeaders);
   console.error(JSON.stringify({ level: 'error', event: 'request_error', message: error.message, stack: error.stack }));
   return sendJson(response, config, 500, { error: 'internal_error', message: 'The platform could not complete the request.' }, corsHeaders);
@@ -246,6 +252,19 @@ export function createGrowthServer({ database, config }) {
       if (leadRoute && request.method === 'GET') return sendJson(response, config, 200, getAcquisitionLeadDetail(database, leadRoute[1], decodeURIComponent(leadRoute[2])));
       const leadsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/leads$/);
       if (leadsRoute && request.method === 'GET') return sendJson(response, config, 200, { leads: listAcquisitionLeads(database, leadsRoute[1], { limit: Number(url.searchParams.get('limit') ?? 50), stage: url.searchParams.get('stage'), qualification: url.searchParams.get('qualification'), source: url.searchParams.get('source'), offer: url.searchParams.get('offer') }) });
+
+      const opsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops$/);
+      if (opsRoute && request.method === 'GET') return sendJson(response, config, 200, getOpsOverview(database, opsRoute[1]));
+      const opsExperimentsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/experiments$/);
+      if (opsExperimentsRoute && request.method === 'POST') return sendJson(response, config, 201, createExperiment(database, opsExperimentsRoute[1], await readJsonBody(request), session.username));
+      const opsExperimentRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/experiments\/([^/]+)$/);
+      if (opsExperimentRoute && request.method === 'PATCH') return sendJson(response, config, 200, updateExperiment(database, opsExperimentRoute[1], decodeURIComponent(opsExperimentRoute[2]), await readJsonBody(request), session.username));
+      const opsLedgerRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/ledger$/);
+      if (opsLedgerRoute && request.method === 'POST') return sendJson(response, config, 201, recordLedgerEntry(database, opsLedgerRoute[1], await readJsonBody(request), session.username));
+      const opsCompliancesRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/compliance$/);
+      if (opsCompliancesRoute && request.method === 'POST') return sendJson(response, config, 201, createComplianceItem(database, opsCompliancesRoute[1], await readJsonBody(request), session.username));
+      const opsComplianceRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/compliance\/([^/]+)$/);
+      if (opsComplianceRoute && request.method === 'PATCH') return sendJson(response, config, 200, updateComplianceItem(database, opsComplianceRoute[1], decodeURIComponent(opsComplianceRoute[2]), await readJsonBody(request), session.username));
 
       if (request.method === 'GET' && files.has(url.pathname)) {
         const [filename, privateFile] = files.get(url.pathname);

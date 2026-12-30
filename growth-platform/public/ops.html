@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Ops · Zenith Growth Platform</title>
+  <meta name="description" content="Unified authenticated operations hub for Zenith Techsphere experiments, cash ledger, and store compliance.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/ops.css">
+  <script src="/auth-client.js" defer></script>
+  <script src="/ops.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to ops overview</a>
+
+  <header class="topbar">
+    <div class="brand" aria-label="Zenith Techsphere Control">
+      <span class="brand-mark" aria-hidden="true">Z</span>
+      <div>
+        <strong>Zenith Ops</strong>
+        <span>Single-place company control</span>
+      </div>
+    </div>
+    <nav class="topbar-actions" aria-label="Platform sections">
+      <a class="topbar-link" aria-current="page" href="/ops/">Ops</a>
+      <a class="topbar-link" href="/crm/">Leads</a>
+      <a class="topbar-link" href="/campaigns/">Campaigns</a>
+      <a class="topbar-link" href="/">Budget</a>
+      <button class="topbar-link topbar-btn" data-logout type="button">Sign out</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Zenith Techsphere Pvt. Ltd.</p>
+        <h1>Company Command</h1>
+        <p id="org-subtitle" class="lede">Loading workspace state…</p>
+      </div>
+      <div class="period">
+        <span>Stage 3 Target</span>
+        <strong id="milestone-target">₹1,000.00 Net</strong>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section class="metric-grid ops-kpis" aria-label="Company KPIs">
+      <article class="metric-card metric-card-primary">
+        <span class="metric-label">Realized Net Profit</span>
+        <strong id="kpi-net-profit" class="metric-value">₹0.00</strong>
+        <span id="kpi-milestone-note" class="metric-note">Goal: ₹1,000.00 cash settled</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Active Bets (WIP ≤ 2)</span>
+        <strong id="kpi-active-bets" class="metric-value">—</strong>
+        <span class="metric-note">Strict 2-slot execution limit</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Blocked Store / Admin Gates</span>
+        <strong id="kpi-blocked-gates" class="metric-value">—</strong>
+        <span id="kpi-open-gates-note" class="metric-note">Open items across Apple, Play, UPI</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Open CRM Leads</span>
+        <strong id="kpi-open-leads" class="metric-value">—</strong>
+        <span class="metric-note"><a href="/crm/">View in Lead CRM →</a></span>
+      </article>
+    </section>
+
+    <!-- Active Experiments & Backlog -->
+    <section class="panel ops-section" aria-labelledby="experiments-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Execution Focus</p>
+          <h2 id="experiments-heading">Experiments &amp; Active Bets (WIP Limit = 2)</h2>
+        </div>
+      </div>
+
+      <div id="experiments-list" class="ops-cards"></div>
+
+      <details class="ops-disclosure">
+        <summary>Add new experiment / initiative</summary>
+        <form id="experiment-form" class="ops-form-grid">
+          <label>Code<input name="code" type="text" required placeholder="e.g. exp-008"></label>
+          <label>Title<input name="title" type="text" required placeholder="Initiative name"></label>
+          <label>Slot
+            <select name="slotState">
+              <option value="backlog">Backlog</option>
+              <option value="passive">Passive</option>
+              <option value="active_1">Active Slot 1</option>
+              <option value="active_2">Active Slot 2</option>
+            </select>
+          </label>
+          <label>Kill Date<input name="killDate" type="date"></label>
+          <label class="ops-span-2">Hypothesis<input name="hypothesis" type="text" required placeholder="Who buys and why"></label>
+          <label class="ops-span-2">Success Metric<input name="successMetric" type="text" required placeholder="Quantified pass bar"></label>
+          <label class="ops-span-2">Notes<input name="notes" type="text" placeholder="Current blockers or next step"></label>
+          <div class="ops-span-2"><button type="submit">Add initiative</button></div>
+        </form>
+      </details>
+    </section>
+
+    <!-- Store, Tax & Payment Blockers -->
+    <section class="panel ops-section" aria-labelledby="compliance-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Last-Mile Closure</p>
+          <h2 id="compliance-heading">Store, Tax &amp; Payment Gates</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Item</th>
+              <th>Owner</th>
+              <th>Due</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="compliance-rows"></tbody>
+        </table>
+      </div>
+
+      <details class="ops-disclosure">
+        <summary>Add compliance or admin blocker</summary>
+        <form id="compliance-form" class="ops-form-grid">
+          <label>Platform<input name="platform" type="text" required placeholder="App Store Connect / Google Play / Payments"></label>
+          <label>Item Title<input name="title" type="text" required placeholder="Exact action required"></label>
+          <label>Owner
+            <select name="owner">
+              <option value="Ayushya">Ayushya</option>
+              <option value="Arpan">Arpan</option>
+              <option value="Nainshee">Nainshee</option>
+            </select>
+          </label>
+          <label>Due Date<input name="dueDate" type="date"></label>
+          <label class="ops-span-2">Details<input name="details" type="text" placeholder="Notes or dependency"></label>
+          <div class="ops-span-2"><button type="submit">Add gate item</button></div>
+        </form>
+      </details>
+    </section>
+
+    <!-- Cash & GST Ledger -->
+    <section class="panel ops-section" aria-labelledby="ledger-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Strict Cash Accounting</p>
+          <h2 id="ledger-heading">Cash &amp; GST Ledger</h2>
+        </div>
+        <span id="ledger-totals" class="version">Gross ₹0.00 · GST ₹0.00 · Fees ₹0.00</span>
+      </div>
+
+      <form id="ledger-form" class="ops-form-grid">
+        <label>Date<input name="entryDate" type="date" required></label>
+        <label>Entity
+          <select name="entity">
+            <option value="ZENITH">ZENITH</option>
+            <option value="PERSONAL">PERSONAL</option>
+          </select>
+        </label>
+        <label>Type
+          <select name="entryType">
+            <option value="receipt">Receipt (+)</option>
+            <option value="expense">Expense (-)</option>
+            <option value="refund">Refund (-)</option>
+          </select>
+        </label>
+        <label>GST Mode
+          <select name="gstMode">
+            <option value="domestic_inclusive_18">Domestic (18% Incl.)</option>
+            <option value="domestic_plus_18">Domestic (+18% Extra)</option>
+            <option value="export_lut">Export LUT (0%)</option>
+            <option value="none">None / Expense</option>
+          </select>
+        </label>
+        <label>Experiment / Code<input name="experimentCode" type="text" required value="exp-007" placeholder="exp-007 / exp-005"></label>
+        <label>Amount (₹)<input name="amountRupees" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="1999.00"></label>
+        <label>Gateway Fee (₹)<input name="feeRupees" type="number" min="0" step="0.01" inputmode="decimal" value="0.00"></label>
+        <label>Description<input name="description" type="text" required placeholder="e.g. Anuj Medicals UP FSDA setup"></label>
+        <div class="ops-span-2"><button type="submit">Record ledger entry</button></div>
+      </form>
+
+      <div class="table-wrap ops-table-gap">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Entity</th>
+              <th>Code</th>
+              <th>Type</th>
+              <th>Gross</th>
+              <th>GST</th>
+              <th>Fee</th>
+              <th>Net</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-rows"></tbody>
+        </table>
+        <div id="empty-ledger" class="empty-state">No cash transactions recorded yet.</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

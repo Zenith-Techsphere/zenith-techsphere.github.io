@@ -1,7 +1,7 @@
 const form = document.querySelector('#login-form');
 const status = document.querySelector('#status');
 const next = new URLSearchParams(window.location.search).get('next');
-const safeNext = next?.startsWith('/') && !next.startsWith('//') ? next : '/crm/';
+const safeNext = next?.startsWith('/') && !next.startsWith('//') ? next : '/ops/';
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 import { seedOrganicCampaign } from './organic-seed.js';
+import { seedZenithOps } from './ops-seed.js';
 
 const SOURCE_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MIGRATIONS_DIRECTORY = join(SOURCE_DIRECTORY, '..', 'migrations');
@@ -25,6 +26,7 @@ export function openDatabase(filename, options = {}) {
   seedZenith(database, options.now);
   seedAcquisition(database, options.now);
   seedOrganicCampaign(database, options.now);
+  seedZenithOps(database, options.now);
   return database;
 }
 
