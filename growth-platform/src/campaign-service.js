@@ -306,6 +306,36 @@ function mapCampaign(database, campaign) {
   };
 }
 
+export function listCampaignOptions(database, organizationSlug) {
+  const organization = database.prepare(`
+    SELECT id FROM organizations WHERE slug = ?
+  `).get(organizationSlug);
+  if (!organization) throw new CampaignNotFoundError('organization not found');
+
+  const offers = database.prepare(`
+    SELECT o.id, o.slug, o.name, f.id AS funnel_id, f.name AS funnel_name
+    FROM offers o
+    JOIN funnels f ON f.offer_id = o.id AND f.organization_id = o.organization_id
+    WHERE o.organization_id = ? AND o.status = 'active' AND f.status = 'active'
+    ORDER BY o.created_at, o.id, f.version DESC
+  `).all(organization.id).map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    funnelId: row.funnel_id,
+    funnelName: row.funnel_name,
+  }));
+
+  const channels = database.prepare(`
+    SELECT code, name, media_classification AS classification
+    FROM acquisition_channels
+    WHERE organization_id = ? AND media_classification != 'paid'
+    ORDER BY created_at, code
+  `).all(organization.id).map((row) => ({ ...row }));
+
+  return { offers, channels };
+}
+
 export function listCampaigns(database, organizationSlug) {
   const campaigns = database.prepare(`
     SELECT c.*, org.slug AS organization_slug, org.display_name,

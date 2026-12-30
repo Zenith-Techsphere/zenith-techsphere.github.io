@@ -248,6 +248,194 @@ const REPURPOSING = [
   ['asset_direct_outreach', 'manual', 'direct_outreach', 'Named professional contacts', 29, 'One-to-one only'],
 ];
 
+const PARALLEL_ORGANIC_CAMPAIGNS = [
+  {
+    id: 'campaign_nainshee_linkedin_trust',
+    offerId: 'offer_axiom_research',
+    funnelId: 'funnel_axiom_research_v1',
+    trafficSourceId: 'source_linkedin',
+    channelCode: 'organic_social',
+    name: 'Nainshee LinkedIn — Trust & Product Community',
+    utmSource: 'linkedin',
+    utmMedium: 'organic_social',
+    utmCampaign: 'nainshee_linkedin_trust',
+    objective: 'Build founder credibility, warm DMs, and research/product trust on LinkedIn before pitching paid tools.',
+    audience: 'Indian PhD scholars, analytics researchers (SPSS/AMOS/SEM), SaaS founders, and SMB operators.',
+    startDate: '2026-12-20',
+    endDate: '2027-03-31',
+    landingPage: 'https://zenith-techsphere.com/axiom/',
+    assets: [
+      {
+        id: 'asset_nainshee_axiom_research_trust',
+        slug: 'research-citation-workflow-linkedin',
+        type: 'text_post',
+        platform: 'linkedin_founder',
+        pillar: 'research_trust',
+        date: '2026-12-29',
+        title: 'Why research scholars lose hours cleaning references manually',
+        hook: 'Half the friction in Scopus/peer-reviewed papers happens before writing a single word of the discussion.',
+        body: 'Practical breakdown of structuring literature notes, SPSS/AMOS outputs, and verified citations without bloat.\n\nNo hype—just an App Store-signed macOS/iOS tool built to keep sources traceable.',
+        cta: 'Link shared only after genuine conversation on current paper workflow.',
+        utmContent: 'research-citation-workflow-linkedin',
+      },
+      {
+        id: 'asset_nainshee_human_comments_play',
+        slug: 'human-community-commenting-cadence',
+        type: 'community_post',
+        platform: 'linkedin_founder',
+        pillar: 'community_engagement',
+        date: '2026-12-30',
+        title: 'Daily 15-minute thoughtful commenting cadence (non-AI tone)',
+        hook: 'Specific questions about someone’s actual method beat generic congratulations every time.',
+        body: 'Comment structure: reference one concrete detail in the author post, share a short real observation, end with zero pitch.',
+        cta: 'Track meaningful replies into warm DM conversations.',
+        utmContent: 'human-community-commenting-cadence',
+      },
+    ],
+  },
+  {
+    id: 'campaign_up_pharmacy_lucknow',
+    offerId: 'offer_up_pharmacy',
+    funnelId: 'funnel_up_pharmacy_v1',
+    trafficSourceId: 'source_organic',
+    channelCode: 'direct_outreach',
+    name: 'UP FSDA Pharmacy — Lucknow Batch 1',
+    utmSource: 'field_outreach',
+    utmMedium: 'direct_outreach',
+    utmCampaign: 'up_pharmacy_lucknow_b1',
+    objective: 'Convert licensed UP pharmacies needing Form 35 / Schedule H/H1/X audit readiness into paid onboarding pilots.',
+    audience: 'Licensed retail & wholesale chemist shops in Lucknow, Kanpur, and UP FSDA inspection districts.',
+    startDate: '2026-12-28',
+    endDate: '2027-02-28',
+    landingPage: 'https://zenith-techsphere.com/pharma/',
+    assets: [
+      {
+        id: 'asset_up_fsda_checklist_pitch',
+        slug: 'up-fsda-inspection-checklist-outreach',
+        type: 'direct_outreach_template',
+        platform: 'manual',
+        pillar: 'compliance_urgency',
+        date: '2026-12-29',
+        title: 'Lucknow chemist compliance walk-through & inspection register preview',
+        hook: 'Show how Schedule H1/X & cold-chain logs stay ready for UP FSDA inspection in 2 minutes a day.',
+        body: 'Walk through the live compliance checklist page, leave a tailored audit summary, and propose a ₹4,999 starter setup with GST invoice.',
+        cta: 'Offer 15-minute counter demo via zenith-techsphere.com/pharma/',
+        utmContent: 'up-fsda-inspection-checklist-outreach',
+      },
+    ],
+  },
+  {
+    id: 'campaign_community_tech_blogs',
+    offerId: 'offer_prune_macos',
+    funnelId: 'funnel_prune_macos_v1',
+    trafficSourceId: 'source_organic',
+    channelCode: 'community',
+    name: 'Dev.to & Technical Community Blogs',
+    utmSource: 'devto',
+    utmMedium: 'community',
+    utmCampaign: 'community_tech_blogs',
+    objective: 'Drive organic developer trust and $9 lifetime Prune checkouts via honest technical postmortems.',
+    audience: 'Indie macOS/iOS developers fighting Xcode DerivedData, Docker images, and Homebrew cache bloat.',
+    startDate: '2026-12-25',
+    endDate: '2027-03-31',
+    landingPage: 'https://zenith-techsphere.com/prune/',
+    assets: [
+      {
+        id: 'asset_devto_xcode_disk_bloat',
+        slug: 'xcode-deriveddata-docker-reclaim-post',
+        type: 'long_form_post',
+        platform: 'devto',
+        pillar: 'technical_education',
+        date: '2026-12-30',
+        title: 'Where 80 GB disappears on an Apple Silicon dev Mac (and how to clean it safely)',
+        hook: 'Before deleting ~/Library/Developer blindly, check which caches rebuild cleanly and which break local simulators.',
+        body: 'Walk through exact du/ncdu measurements across Xcode Archives, CoreSimulator runtimes, Gradle/npm caches, and Docker layers—with Prune mentioned only as a lightweight companion.',
+        cta: 'Try the free disk preview or grab Prune ($9 lifetime) at zenith-techsphere.com/prune/',
+        utmContent: 'xcode-deriveddata-docker-reclaim-post',
+      },
+    ],
+  },
+];
+
+function seedParallelOrganicCampaigns(database, timestamp) {
+  const channelLookup = database.prepare(`
+    SELECT id FROM acquisition_channels WHERE organization_id = 'org_zenith' AND code = ?
+  `);
+  const insertCampaign = database.prepare(`
+    INSERT OR IGNORE INTO campaigns (
+      id, organization_id, offer_id, traffic_source_id, name, status,
+      planned_budget_minor, currency, utm_source, utm_medium, utm_campaign,
+      created_at, funnel_id, campaign_type, acquisition_channel_id, objective,
+      audience, start_date, end_date, landing_page, attribution_config_json,
+      actual_media_spend_minor
+    ) VALUES (
+      ?, 'org_zenith', ?, ?, ?, 'active', 0, 'INR',
+      ?, ?, ?, ?, ?, 'organic', ?, ?, ?, ?, ?, ?, ?, 0
+    )
+  `);
+  const insertAsset = database.prepare(`
+    INSERT OR IGNORE INTO content_assets (
+      id, organization_id, campaign_id, offer_id, slug, content_type, title,
+      hook, body_copy, cta, intended_platform, status, pillar,
+      planned_publish_date, created_at, landing_page_destination, utm_source,
+      utm_medium, utm_campaign, utm_content
+    ) VALUES (?, 'org_zenith', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertHistory = database.prepare(`
+    INSERT OR IGNORE INTO content_asset_status_history (
+      id, organization_id, campaign_id, content_asset_id, from_status,
+      to_status, actor, notes, changed_at
+    ) VALUES (?, 'org_zenith', ?, ?, NULL, 'draft', 'system-seed',
+      'Initial parallel organic campaign seed', ?)
+  `);
+
+  for (const campaign of PARALLEL_ORGANIC_CAMPAIGNS) {
+    const channel = channelLookup.get(campaign.channelCode);
+    if (!channel) continue;
+    insertCampaign.run(
+      campaign.id,
+      campaign.offerId,
+      campaign.trafficSourceId,
+      campaign.name,
+      campaign.utmSource,
+      campaign.utmMedium,
+      campaign.utmCampaign,
+      timestamp,
+      campaign.funnelId,
+      channel.id,
+      campaign.objective,
+      campaign.audience,
+      campaign.startDate,
+      campaign.endDate,
+      campaign.landingPage,
+      JSON.stringify({ utmCampaign: campaign.utmCampaign, preserveFirstTouch: true }),
+    );
+    for (const asset of campaign.assets) {
+      insertAsset.run(
+        asset.id,
+        campaign.id,
+        campaign.offerId,
+        asset.slug,
+        asset.type,
+        asset.title,
+        asset.hook,
+        asset.body,
+        asset.cta,
+        asset.platform,
+        asset.pillar,
+        asset.date,
+        timestamp,
+        campaign.landingPage,
+        campaign.utmSource,
+        campaign.utmMedium,
+        campaign.utmCampaign,
+        asset.utmContent,
+      );
+      insertHistory.run(`${asset.id}_draft`, campaign.id, asset.id, timestamp);
+    }
+  }
+}
+
 export function seedOrganicCampaign(database, now = new Date()) {
   const timestamp = now.toISOString();
   const insertChannel = database.prepare(`
@@ -256,6 +444,7 @@ export function seedOrganicCampaign(database, now = new Date()) {
     ) VALUES (?, 'org_zenith', ?, ?, ?, ?)
   `);
   for (const channel of CHANNELS) insertChannel.run(...channel, timestamp);
+  seedParallelOrganicCampaigns(database, timestamp);
 
   database.prepare(`
     INSERT OR IGNORE INTO campaigns (

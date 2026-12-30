@@ -240,6 +240,36 @@ export function seedAcquisition(database, now = new Date()) {
     WHERE id = 'stage_closed_lost';
   `);
 
+  const activeProductOffers = [
+    ['offer_axiom_research', 'axiom-research', 'Axiom — Research & Citations App'],
+    ['offer_up_pharmacy', 'up-pharmacy-compliance', 'UP FSDA Pharmacy Compliance Suite'],
+    ['offer_prune_macos', 'prune-macos', 'Prune — macOS Developer Disk Cleaner'],
+    ['offer_homoeonote', 'homoeonote', 'HomoeoNote — Clinic Practice & Case App'],
+  ];
+  const insertActiveOffer = database.prepare(`
+    INSERT OR IGNORE INTO offers (
+      id, organization_id, slug, name, status, created_at
+    ) VALUES (?, 'org_zenith', ?, ?, 'active', ?)
+  `);
+  for (const [id, slug, name] of activeProductOffers) {
+    insertActiveOffer.run(id, slug, name, timestamp);
+  }
+
+  const activeProductFunnels = [
+    ['funnel_axiom_research_v1', 'offer_axiom_research', 'Axiom Research & App Store Funnel'],
+    ['funnel_up_pharmacy_v1', 'offer_up_pharmacy', 'UP Pharmacy Field & Portal Funnel'],
+    ['funnel_prune_macos_v1', 'offer_prune_macos', 'Prune $9 Lifetime License Funnel'],
+    ['funnel_homoeonote_v1', 'offer_homoeonote', 'HomoeoNote Clinic Onboarding Funnel'],
+  ];
+  const insertActiveFunnel = database.prepare(`
+    INSERT OR IGNORE INTO funnels (
+      id, organization_id, offer_id, name, version, status, created_at
+    ) VALUES (?, 'org_zenith', ?, ?, 1, 'active', ?)
+  `);
+  for (const [id, offerId, name] of activeProductFunnels) {
+    insertActiveFunnel.run(id, offerId, name, timestamp);
+  }
+
   const rules = {
     version: 1,
     maximumScore: 100,

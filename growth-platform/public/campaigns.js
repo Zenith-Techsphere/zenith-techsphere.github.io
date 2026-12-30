@@ -25,6 +25,8 @@ const elements = {
   weekOneList: document.querySelector('#week-one-list'),
   weekMetrics: document.querySelector('#week-metrics'),
   weekPeriod: document.querySelector('#week-period'),
+  newCampaignPanel: document.querySelector('#new-campaign-panel'),
+  newCampaignForm: document.querySelector('#new-campaign-form'),
 };
 
 let campaignData;
@@ -337,18 +339,87 @@ elements.outreachForm.addEventListener('submit', async (event) => {
   elements.outreachForm.reset();
 });
 
+function populateCampaignOptions(options) {
+  if (!options) return;
+  const offerSelect = elements.newCampaignForm.elements.offerSlug;
+  const channelSelect = elements.newCampaignForm.elements.acquisitionChannelCode;
+  offerSelect.replaceChildren();
+  for (const offer of options.offers ?? []) {
+    const option = document.createElement('option');
+    option.value = offer.slug;
+    option.textContent = offer.name;
+    option.dataset.funnelId = offer.funnelId;
+    offerSelect.append(option);
+  }
+  channelSelect.replaceChildren();
+  for (const channel of options.channels ?? []) {
+    const option = document.createElement('option');
+    option.value = channel.code;
+    option.textContent = channel.name;
+    channelSelect.append(option);
+  }
+  if (!elements.newCampaignForm.elements.startDate.value) {
+    elements.newCampaignForm.elements.startDate.value = new Date().toISOString().slice(0, 10);
+  }
+}
+
+function renderCampaignSelector(organic, activeId) {
+  elements.campaignSelect.replaceChildren();
+  for (const campaign of organic) {
+    const option = document.createElement('option');
+    option.value = campaign.id;
+    option.textContent = campaign.name;
+    elements.campaignSelect.append(option);
+  }
+  if (activeId) elements.campaignSelect.value = activeId;
+}
+
+elements.newCampaignForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    const form = elements.newCampaignForm;
+    const data = new FormData(form);
+    const campaignName = String(data.get('name') ?? '').trim();
+    const offerSelect = form.elements.offerSlug;
+    const selectedOffer = offerSelect.options[offerSelect.selectedIndex];
+    const created = await request(`${API_BASE}/campaigns`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Platform-Actor': 'local-platform-admin' },
+      body: JSON.stringify({
+        name: campaignName,
+        offerSlug: data.get('offerSlug'),
+        funnelId: selectedOffer?.dataset.funnelId || '',
+        acquisitionChannelCode: data.get('acquisitionChannelCode'),
+        status: data.get('status'),
+        utmSource: data.get('utmSource'),
+        utmCampaign: data.get('utmCampaign'),
+        landingPage: data.get('landingPage'),
+        startDate: data.get('startDate'),
+        endDate: data.get('endDate') || null,
+        objective: data.get('objective'),
+        audience: data.get('audience'),
+      }),
+    });
+    form.reset();
+    elements.newCampaignPanel.open = false;
+    await load(created.id);
+    showStatus(`Created campaign "${campaignName}".`, 'success');
+  } catch (error) { showStatus(error.message, 'error'); }
+});
+
 elements.campaignSelect.addEventListener('change', () => { selectedAssetId = null; loadCampaign(elements.campaignSelect.value); });
 
-async function load() {
+async function load(preferredCampaignId = null) {
   try {
     const response = await request(`${API_BASE}/campaigns`);
+    populateCampaignOptions(response.options);
     const organic = response.campaigns.filter((campaign) => campaign.type === 'organic');
     if (!organic.length) throw new Error('No organic campaign is configured.');
-    for (const campaign of organic) {
-      const option = document.createElement('option'); option.value = campaign.id; option.textContent = campaign.name;
-      elements.campaignSelect.append(option);
-    }
-    await loadCampaign(organic[0].id);
+    const targetId = (preferredCampaignId && organic.some((c) => c.id === preferredCampaignId))
+      ? preferredCampaignId
+      : organic[0].id;
+    renderCampaignSelector(organic, targetId);
+    await loadCampaign(targetId);
   } catch (error) { showStatus(error.message, 'error'); }
 }
 

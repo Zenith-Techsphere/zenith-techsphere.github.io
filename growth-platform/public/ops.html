@@ -52,9 +52,9 @@
         <span id="kpi-milestone-note" class="metric-note">Goal: ₹1,000.00 cash settled</span>
       </article>
       <article class="metric-card">
-        <span class="metric-label">Active Bets (WIP ≤ 2)</span>
+        <span id="kpi-active-label" class="metric-label">Active Bets (WIP ≤ 2)</span>
         <strong id="kpi-active-bets" class="metric-value">—</strong>
-        <span class="metric-note">Strict 2-slot execution limit</span>
+        <span class="metric-note">Customizable concurrency limit below</span>
       </article>
       <article class="metric-card">
         <span class="metric-label">Blocked Store / Admin Gates</span>
@@ -73,8 +73,13 @@
       <div class="panel-heading">
         <div>
           <p class="eyebrow">Execution Focus</p>
-          <h2 id="experiments-heading">Experiments &amp; Active Bets (WIP Limit = 2)</h2>
+          <h2 id="experiments-heading">Experiments &amp; Active Initiatives</h2>
         </div>
+        <form id="wip-form" class="ops-wip-form">
+          <label for="wip-limit-input">WIP Limit</label>
+          <input id="wip-limit-input" name="wipLimit" type="number" min="1" max="50" required>
+          <button type="submit">Set WIP</button>
+        </form>
       </div>
 
       <div id="experiments-list" class="ops-cards"></div>
@@ -86,6 +91,7 @@
           <label>Title<input name="title" type="text" required placeholder="Initiative name"></label>
           <label>Slot
             <select name="slotState">
+              <option value="active">Active</option>
               <option value="backlog">Backlog</option>
               <option value="passive">Passive</option>
               <option value="active_1">Active Slot 1</option>

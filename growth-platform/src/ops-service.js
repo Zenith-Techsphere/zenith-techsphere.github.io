@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 export class OpsValidationError extends Error {}
 export class OpsNotFoundError extends Error {}
 
-const SLOT_STATES = new Set(['active_1', 'active_2', 'passive', 'backlog', 'killed']);
-const ACTIVE_SLOTS = new Set(['active_1', 'active_2']);
+const SLOT_STATES = new Set(['active', 'active_1', 'active_2', 'passive', 'backlog', 'killed']);
+const ACTIVE_SLOTS = new Set(['active', 'active_1', 'active_2']);
 const ENTITIES = new Set(['ZENITH', 'PERSONAL']);
 const ENTRY_TYPES = new Set(['receipt', 'expense', 'refund']);
 const GST_MODES = new Set(['none', 'export_lut', 'domestic_inclusive_18', 'domestic_plus_18']);
@@ -54,16 +54,27 @@ function cleanMinor(value, field, { positive = false } = {}) {
   return value;
 }
 
-function ensureActiveSlotFree(database, organizationId, slotState, excludeId = null) {
-  if (!ACTIVE_SLOTS.has(slotState)) return;
-  const conflict = database.prepare(`
-    SELECT id, title
+function getWipLimit(database, organizationId) {
+  const row = database.prepare(`
+    SELECT wip_limit FROM ops_settings WHERE organization_id = ?
+  `).get(organizationId);
+  return Number(row?.wip_limit ?? 2);
+}
+
+function ensureActiveCapacity(database, organizationId, nextSlotState, currentSlotState = null, excludeId = null) {
+  if (!ACTIVE_SLOTS.has(nextSlotState)) return;
+  if (currentSlotState && ACTIVE_SLOTS.has(currentSlotState)) return;
+  const wipLimit = getWipLimit(database, organizationId);
+  const countRow = database.prepare(`
+    SELECT COUNT(*) AS cnt
     FROM ops_experiments
-    WHERE organization_id = ? AND slot_state = ? AND (? IS NULL OR id != ?)
-  `).get(organizationId, slotState, excludeId, excludeId);
-  if (conflict) {
+    WHERE organization_id = ?
+      AND slot_state IN ('active', 'active_1', 'active_2')
+      AND (? IS NULL OR id != ?)
+  `).get(organizationId, excludeId, excludeId);
+  if (Number(countRow?.cnt ?? 0) >= wipLimit) {
     throw new OpsValidationError(
-      `${slotState} is already held by "${conflict.title}". Move it out of the active slot first (WIP limit = 2).`,
+      `Active WIP limit (${wipLimit}) reached. Increase WIP limit or move an active initiative to Passive/Backlog first.`,
     );
   }
 }
@@ -119,6 +130,8 @@ function mapLedger(row) {
 export function getOpsOverview(database, organizationSlug) {
   const organization = getOrganization(database, organizationSlug);
 
+  const wipLimit = getWipLimit(database, organization.id);
+
   const experiments = database.prepare(`
     SELECT *
     FROM ops_experiments
@@ -126,9 +139,10 @@ export function getOpsOverview(database, organizationSlug) {
     ORDER BY CASE slot_state
       WHEN 'active_1' THEN 1
       WHEN 'active_2' THEN 2
-      WHEN 'passive' THEN 3
-      WHEN 'backlog' THEN 4
-      ELSE 5
+      WHEN 'active' THEN 3
+      WHEN 'passive' THEN 4
+      WHEN 'backlog' THEN 5
+      ELSE 6
     END, updated_at DESC
   `).all(organization.id).map(mapExperiment);
 
@@ -188,6 +202,7 @@ export function getOpsOverview(database, organizationSlug) {
     organization,
     summary: {
       activeCount: experiments.filter((item) => ACTIVE_SLOTS.has(item.slotState)).length,
+      wipLimit,
       blockedComplianceCount: complianceItems.filter((item) => item.status === 'blocked').length,
       openComplianceCount: complianceItems.filter((item) => item.status !== 'done').length,
       totalLeads: Number(crmCounts?.total_leads ?? 0),
@@ -218,7 +233,7 @@ export function createExperiment(database, organizationSlug, input, actor = 'adm
   const killDate = cleanDate(input.killDate, 'killDate');
   const notes = cleanText(input.notes ?? '', 'notes', { max: 500 });
 
-  ensureActiveSlotFree(database, organization.id, slotState);
+  ensureActiveCapacity(database, organization.id, slotState);
 
   const id = `ops_exp_${randomUUID().slice(0, 12)}`;
   const now = new Date().toISOString();
@@ -228,6 +243,24 @@ export function createExperiment(database, organizationSlug, input, actor = 'adm
       success_metric, kill_date, notes, updated_at, updated_by
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(id, organization.id, code, title, slotState, hypothesis, successMetric, killDate, notes, now, actor);
+
+  return getOpsOverview(database, organizationSlug);
+}
+
+export function updateOpsSettings(database, organizationSlug, input, actor = 'admin') {
+  const organization = getOrganization(database, organizationSlug);
+  const wipLimit = Number(input?.wipLimit);
+  if (!Number.isInteger(wipLimit) || wipLimit < 1 || wipLimit > 50) {
+    throw new OpsValidationError('wipLimit must be an integer between 1 and 50.');
+  }
+  database.prepare(`
+    INSERT INTO ops_settings (organization_id, wip_limit, updated_at, updated_by)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(organization_id) DO UPDATE SET
+      wip_limit = excluded.wip_limit,
+      updated_at = excluded.updated_at,
+      updated_by = excluded.updated_by
+  `).run(organization.id, wipLimit, new Date().toISOString(), actor);
 
   return getOpsOverview(database, organizationSlug);
 }
@@ -243,7 +276,7 @@ export function updateExperiment(database, organizationSlug, experimentId, input
     ? cleanText(input.slotState, 'slotState', { required: true, max: 32 })
     : existing.slot_state;
   if (!SLOT_STATES.has(slotState)) throw new OpsValidationError('Invalid slotState.');
-  ensureActiveSlotFree(database, organization.id, slotState, existing.id);
+  ensureActiveCapacity(database, organization.id, slotState, existing.slot_state, existing.id);
 
   const title = input.title !== undefined
     ? cleanText(input.title, 'title', { required: true, max: 140 })

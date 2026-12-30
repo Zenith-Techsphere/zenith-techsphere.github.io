@@ -6,7 +6,10 @@ const el = {
   status: document.querySelector('#status'),
   kpiNetProfit: document.querySelector('#kpi-net-profit'),
   kpiMilestoneNote: document.querySelector('#kpi-milestone-note'),
+  kpiActiveLabel: document.querySelector('#kpi-active-label'),
   kpiActiveBets: document.querySelector('#kpi-active-bets'),
+  wipForm: document.querySelector('#wip-form'),
+  wipLimitInput: document.querySelector('#wip-limit-input'),
   kpiBlockedGates: document.querySelector('#kpi-blocked-gates'),
   kpiOpenGatesNote: document.querySelector('#kpi-open-gates-note'),
   kpiOpenLeads: document.querySelector('#kpi-open-leads'),
@@ -21,6 +24,7 @@ const el = {
 };
 
 const SLOT_LABELS = {
+  active: 'Active',
   active_1: 'Active Slot 1',
   active_2: 'Active Slot 2',
   passive: 'Passive',
@@ -245,7 +249,9 @@ function renderAll(data) {
   el.kpiNetProfit.textContent = formatInr(summary.netProfitMinor);
   const pct = Math.max(0, Math.min(100, Math.round((summary.netProfitMinor / summary.milestoneTargetMinor) * 100)));
   el.kpiMilestoneNote.textContent = `${pct}% of ${formatInr(summary.milestoneTargetMinor)} milestone`;
-  el.kpiActiveBets.textContent = `${summary.activeCount} / 2`;
+  el.kpiActiveLabel.textContent = `Active Bets (WIP ≤ ${summary.wipLimit})`;
+  el.kpiActiveBets.textContent = `${summary.activeCount} / ${summary.wipLimit}`;
+  el.wipLimitInput.value = String(summary.wipLimit);
   el.kpiBlockedGates.textContent = String(summary.blockedComplianceCount);
   el.kpiOpenGatesNote.textContent = `${summary.openComplianceCount} total open gates`;
   el.kpiOpenLeads.textContent = `${summary.openLeads} (${summary.totalLeads} total)`;
@@ -254,6 +260,20 @@ function renderAll(data) {
   renderCompliance(complianceItems);
   renderLedger(ledgerEntries, summary);
 }
+
+el.wipForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    const next = await apiJson(`${opsEndpoint}/settings`, {
+      method: 'PATCH',
+      body: JSON.stringify({ wipLimit: Number(el.wipLimitInput.value) }),
+    });
+    renderAll(next);
+    setStatus(`WIP limit updated to ${next.summary.wipLimit}.`, 'success');
+  } catch (err) {
+    setStatus(err.message, 'error');
+  }
+});
 
 el.experimentForm.addEventListener('submit', async (event) => {
   event.preventDefault();

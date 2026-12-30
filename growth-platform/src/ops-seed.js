@@ -1,6 +1,12 @@
 export function seedZenithOps(database, now = new Date()) {
   const timestamp = now.toISOString();
 
+  database.prepare(`
+    INSERT OR IGNORE INTO ops_settings (
+      organization_id, wip_limit, updated_at, updated_by
+    ) VALUES ('org_zenith', 2, ?, 'system-seed')
+  `).run(timestamp);
+
   const experiments = [
     [
       'ops_exp_axiom',

@@ -23,6 +23,24 @@
     </section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
+    <details id="new-campaign-panel" class="panel schedule-panel">
+      <summary>New Organic Campaign</summary>
+      <form id="new-campaign-form" class="compact-form new-campaign-form">
+        <label>Campaign name<input name="name" required maxlength="140" placeholder="Nainshee LinkedIn — Q1 Trust &amp; Axiom"></label>
+        <label>Product / offer<select name="offerSlug" required></select></label>
+        <label>Acquisition channel<select name="acquisitionChannelCode" required></select></label>
+        <label>Status<select name="status" required><option value="active">Active</option><option value="draft">Draft</option></select></label>
+        <label>UTM source<input name="utmSource" required maxlength="60" placeholder="linkedin"></label>
+        <label>UTM campaign slug<input name="utmCampaign" required maxlength="80" placeholder="nainshee_linkedin_q1"></label>
+        <label>Landing page URL<input name="landingPage" type="url" required placeholder="https://zenith-techsphere.com/axiom/"></label>
+        <label>Start date<input name="startDate" type="date" required></label>
+        <label>End date (optional)<input name="endDate" type="date"></label>
+        <label class="full-span">Objective<input name="objective" required maxlength="280" placeholder="Generate warm founder conversations before pitching paid plans."></label>
+        <label class="full-span">Target audience<input name="audience" required maxlength="280" placeholder="PhD scholars, analysts, and SMB owners on LinkedIn."></label>
+        <button type="submit">Create campaign</button>
+      </form>
+    </details>
+
     <section class="safety-strip" aria-label="Campaign safety controls">
       <div><span>Media budget</span><strong id="media-budget">₹0</strong></div>
       <div><span>Actual media spend</span><strong id="media-spend">₹0</strong></div>

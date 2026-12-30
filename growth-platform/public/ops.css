@@ -30,10 +30,40 @@
   gap: 0.65rem;
 }
 
+.ops-card[data-slot="active"],
 .ops-card[data-slot="active_1"],
 .ops-card[data-slot="active_2"] {
   border-top: 3px solid var(--navy);
   background: var(--surface);
+}
+
+.ops-wip-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ops-wip-form label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.ops-wip-form input {
+  width: 72px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ops-wip-form button {
+  padding: 0.4rem 0.75rem;
+  background: var(--navy);
+  color: white;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .ops-card-head {

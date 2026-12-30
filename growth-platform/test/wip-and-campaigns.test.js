@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { describe, test } from 'node:test';
+
+import { provisionUser } from '../src/auth-service.js';
+import { listCampaignOptions, listCampaigns } from '../src/campaign-service.js';
+import { openDatabase } from '../src/database.js';
+import { createGrowthServer } from '../src/production-server.js';
+
+const config = {
+  environment: 'test',
+  production: false,
+  publicOrigin: null,
+  privateOrigin: null,
+  sessionSecret: 'test-session-secret-with-more-than-32-characters',
+  sessionHours: 8,
+  secureCookies: false,
+  trustProxy: false,
+};
+
+async function dispatch(server, { method = 'GET', url = '/', headers = {}, body = null } = {}) {
+  const request = new PassThrough();
+  request.method = method;
+  request.url = url;
+  request.socket = { remoteAddress: '127.0.0.1' };
+  request.headers = { host: 'local.test', ...headers };
+  if (body !== null) {
+    request.headers['content-type'] = 'application/json';
+    request.end(JSON.stringify(body));
+  } else {
+    request.end();
+  }
+  return new Promise((resolve, reject) => {
+    const response = new EventEmitter();
+    response.headers = {};
+    response.statusCode = 200;
+    response.setHeader = (name, value) => { response.headers[name.toLowerCase()] = value; };
+    response.writeHead = (status, responseHeaders = {}) => {
+      response.statusCode = status;
+      for (const [name, value] of Object.entries(responseHeaders)) {
+        response.setHeader(name, value);
+      }
+    };
+    response.end = (payload = '') => {
+      response.payload = String(payload);
+      response.emit('finish');
+      resolve(response);
+    };
+    Promise.resolve(server.listeners('request')[0](request, response)).catch(reject);
+  });
+}
+
+async function loginCookie(server, database) {
+  provisionUser(database, {
+    organizationSlug: 'zenith-techsphere',
+    username: 'founder-wip',
+    password: 'Strong-test-password-123!',
+    role: 'admin',
+  });
+  const loginRes = await dispatch(server, {
+    method: 'POST',
+    url: '/api/v1/auth/login',
+    body: { username: 'founder-wip', password: 'Strong-test-password-123!' },
+  });
+  assert.equal(loginRes.statusCode, 200);
+  const rawSetCookie = loginRes.headers['set-cookie'];
+  const cookieHeader = Array.isArray(rawSetCookie)
+    ? rawSetCookie.map((value) => value.split(';')[0]).join('; ')
+    : rawSetCookie.split(';')[0];
+  const body = JSON.parse(loginRes.payload);
+  return { cookie: cookieHeader, csrf: body.csrfToken };
+}
+
+describe('Customizable WIP limit & parallel organic campaigns', () => {
+  test('allows updating WIP limit via PATCH /ops/settings and enforces the new active ceiling', async () => {
+    const database = openDatabase(':memory:');
+    const server = createGrowthServer({ database, config });
+    const { cookie, csrf } = await loginCookie(server, database);
+
+    const initialRes = await dispatch(server, {
+      url: '/api/v1/organizations/zenith-techsphere/ops',
+      headers: { cookie },
+    });
+    assert.equal(initialRes.statusCode, 200);
+    const initial = JSON.parse(initialRes.payload);
+    assert.equal(initial.summary.wipLimit, 2);
+
+    const invalidRes = await dispatch(server, {
+      method: 'PATCH',
+      url: '/api/v1/organizations/zenith-techsphere/ops/settings',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: { wipLimit: 0 },
+    });
+    assert.equal(invalidRes.statusCode, 400);
+
+    const updateRes = await dispatch(server, {
+      method: 'PATCH',
+      url: '/api/v1/organizations/zenith-techsphere/ops/settings',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: { wipLimit: 3 },
+    });
+    assert.equal(updateRes.statusCode, 200);
+    assert.equal(JSON.parse(updateRes.payload).summary.wipLimit, 3);
+
+    const thirdActiveRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/ops/experiments',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        code: 'devto_blogs',
+        title: 'Dev.to & Community Tech Blogs',
+        slotState: 'active',
+        hypothesis: 'Technical deep-dives convert developer readers to Prune checkouts.',
+        successMetric: '500 qualified readers & 3 sales',
+      },
+    });
+    assert.equal(thirdActiveRes.statusCode, 201);
+    const afterThird = JSON.parse(thirdActiveRes.payload);
+    assert.equal(afterThird.summary.activeCount, 3);
+
+    const fourthBlockedRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/ops/experiments',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        code: 'fourth_bet',
+        title: 'Fourth Parallel Bet',
+        slotState: 'active',
+        hypothesis: 'Should respect new limit of 3.',
+        successMetric: 'N/A',
+      },
+    });
+    assert.equal(fourthBlockedRes.statusCode, 400);
+    database.close();
+  });
+
+  test('seeds parallel organic campaigns and active product options, and creates new organic campaigns via API', async () => {
+    const database = openDatabase(':memory:');
+    const seeded = listCampaigns(database, 'zenith-techsphere');
+    const organicIds = new Set(seeded.filter((c) => c.type === 'organic').map((c) => c.id));
+    assert.ok(organicIds.has('campaign_workflow_assessment_organic'));
+    assert.ok(organicIds.has('campaign_nainshee_linkedin_trust'));
+    assert.ok(organicIds.has('campaign_up_pharmacy_lucknow'));
+    assert.ok(organicIds.has('campaign_community_tech_blogs'));
+
+    const options = listCampaignOptions(database, 'zenith-techsphere');
+    const offerSlugs = new Set(options.offers.map((o) => o.slug));
+    assert.ok(offerSlugs.has('whatsapp-crm-workflow'));
+    assert.ok(offerSlugs.has('axiom-research'));
+    assert.ok(offerSlugs.has('up-pharmacy-compliance'));
+    assert.ok(offerSlugs.has('prune-macos'));
+    assert.ok(offerSlugs.has('homoeonote'));
+    assert.ok(options.channels.every((c) => c.classification !== 'paid'));
+
+    const server = createGrowthServer({ database, config });
+    const { cookie, csrf } = await loginCookie(server, database);
+
+    const listRes = await dispatch(server, {
+      url: '/api/v1/organizations/zenith-techsphere/campaigns',
+      headers: { cookie },
+    });
+    assert.equal(listRes.statusCode, 200);
+    const listBody = JSON.parse(listRes.payload);
+    assert.ok(listBody.options.offers.length >= 5);
+
+    const createRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/campaigns',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        name: 'HomoeoNote — Clinic Pilot Wave 1',
+        offerSlug: 'homoeonote',
+        funnelId: 'funnel_homoeonote_v1',
+        acquisitionChannelCode: 'direct_outreach',
+        status: 'active',
+        utmSource: 'clinic_outreach',
+        utmCampaign: 'homoeonote_pilot_w1',
+        landingPage: 'https://zenith-techsphere.com/',
+        startDate: '2026-12-30',
+        objective: 'Onboard 5 homoeopathy clinics onto HomoeoNote.',
+        audience: 'Independent clinic practitioners managing case histories on paper.',
+      },
+    });
+    assert.equal(createRes.statusCode, 201);
+    const created = JSON.parse(createRes.payload);
+    assert.ok(created.id);
+
+    const detailRes = await dispatch(server, {
+      url: `/api/v1/organizations/zenith-techsphere/campaigns/${created.id}`,
+      headers: { cookie },
+    });
+    assert.equal(detailRes.statusCode, 200);
+    const detail = JSON.parse(detailRes.payload);
+    assert.equal(detail.campaign.name, 'HomoeoNote — Clinic Pilot Wave 1');
+    database.close();
+  });
+});

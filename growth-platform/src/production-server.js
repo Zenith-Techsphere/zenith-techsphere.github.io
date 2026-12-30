@@ -28,10 +28,12 @@ import {
 import { loadConfig, validateProductionConfig } from './config.js';
 import { openDatabase } from './database.js';
 import { seedDemoLeads } from './demo-seed.js';
+import { listCampaignOptions } from './campaign-service.js';
 import {
   OpsNotFoundError, OpsValidationError,
   createComplianceItem, createExperiment, getOpsOverview,
   recordLedgerEntry, updateComplianceItem, updateExperiment,
+  updateOpsSettings,
 } from './ops-service.js';
 import { createRateLimiter } from './rate-limiter.js';
 import { verifyTurnstile } from './turnstile-service.js';
@@ -221,7 +223,12 @@ export function createGrowthServer({ database, config }) {
       }
 
       const campaignsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/campaigns$/);
-      if (campaignsRoute && request.method === 'GET') return sendJson(response, config, 200, { campaigns: listCampaigns(database, campaignsRoute[1]) });
+      if (campaignsRoute && request.method === 'GET') {
+        return sendJson(response, config, 200, {
+          campaigns: listCampaigns(database, campaignsRoute[1]),
+          options: listCampaignOptions(database, campaignsRoute[1]),
+        });
+      }
       if (campaignsRoute && request.method === 'POST') return sendJson(response, config, 201, createOrganicCampaign(database, campaignsRoute[1], await readJsonBody(request)));
       const detailRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/campaigns\/([^/]+)$/);
       if (detailRoute && request.method === 'GET') return sendJson(response, config, 200, getCampaignDetail(database, detailRoute[1], decodeURIComponent(detailRoute[2])));
@@ -265,6 +272,8 @@ export function createGrowthServer({ database, config }) {
       if (opsCompliancesRoute && request.method === 'POST') return sendJson(response, config, 201, createComplianceItem(database, opsCompliancesRoute[1], await readJsonBody(request), session.username));
       const opsComplianceRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/compliance\/([^/]+)$/);
       if (opsComplianceRoute && request.method === 'PATCH') return sendJson(response, config, 200, updateComplianceItem(database, opsComplianceRoute[1], decodeURIComponent(opsComplianceRoute[2]), await readJsonBody(request), session.username));
+      const opsSettingsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/settings$/);
+      if (opsSettingsRoute && request.method === 'PATCH') return sendJson(response, config, 200, updateOpsSettings(database, opsSettingsRoute[1], await readJsonBody(request), session.username));
 
       if (request.method === 'GET' && files.has(url.pathname)) {
         const [filename, privateFile] = files.get(url.pathname);
