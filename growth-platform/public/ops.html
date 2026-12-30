@@ -150,6 +150,83 @@
       </details>
     </section>
 
+    <!-- Combined Team Activity -->
+    <section class="panel ops-section" aria-labelledby="activity-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Combined Execution Log</p>
+          <h2 id="activity-heading">Team Activity Feed</h2>
+        </div>
+        <search class="ops-filters" aria-label="Filter team activities">
+          <div class="ops-filter-field">
+            <label for="activity-filter-actor">Person</label>
+            <select id="activity-filter-actor">
+              <option value="">All team</option>
+              <option value="Ayushya">Ayushya</option>
+              <option value="Arpan">Arpan</option>
+              <option value="Nainshee">Nainshee</option>
+              <option value="Inbound">Inbound</option>
+            </select>
+          </div>
+          <div class="ops-filter-field">
+            <label for="activity-filter-category">Area</label>
+            <select id="activity-filter-category">
+              <option value="">All areas</option>
+              <option value="linkedin_community">LinkedIn &amp; Community</option>
+              <option value="sales_outreach">Sales &amp; Outreach</option>
+              <option value="product_release">Product &amp; Store Release</option>
+              <option value="content_blog">Content / Blog</option>
+              <option value="finance_compliance">Finance &amp; Compliance</option>
+              <option value="engineering">Engineering</option>
+            </select>
+          </div>
+        </search>
+      </div>
+
+      <form id="activity-form" class="ops-form-grid" aria-labelledby="activity-form-heading">
+        <h3 id="activity-form-heading" class="ops-subheading ops-span-full">Log Activity</h3>
+        <label for="act-date">Date<input id="act-date" name="activityDate" type="date" required></label>
+        <label for="act-actor">Team Member
+          <select id="act-actor" name="actor" required>
+            <option value="Ayushya">Ayushya</option>
+            <option value="Arpan">Arpan</option>
+            <option value="Nainshee">Nainshee</option>
+          </select>
+        </label>
+        <label for="act-category">Area
+          <select id="act-category" name="category" required>
+            <option value="linkedin_community">LinkedIn &amp; Community</option>
+            <option value="sales_outreach">Sales &amp; Outreach</option>
+            <option value="product_release">Product &amp; Store Release</option>
+            <option value="content_blog">Content / Blog</option>
+            <option value="finance_compliance">Finance &amp; Compliance</option>
+            <option value="engineering">Engineering</option>
+          </select>
+        </label>
+        <label for="act-code">Initiative / Code (optional)<input id="act-code" name="initiativeCode" type="text" maxlength="64" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. exp-007 / axiom"></label>
+        <label for="act-minutes">Minutes (optional)<input id="act-minutes" name="minutesSpent" type="number" min="0" max="1440" inputmode="numeric" placeholder="25"></label>
+        <label for="act-summary" class="ops-span-2">Activity Summary<input id="act-summary" name="summary" type="text" required maxlength="240" placeholder="e.g. Commented on 6 researcher posts &amp; replied to Virat DM"></label>
+        <label for="act-outcome">Outcome / Link (optional)<input id="act-outcome" name="outcome" type="text" maxlength="300" placeholder="Warm reply / Store submitted"></label>
+        <div class="ops-span-full"><button id="activity-submit-btn" type="submit">Log activity</button></div>
+      </form>
+
+      <div class="table-wrap ops-table-gap ops-activity-wrap" tabindex="0" role="region" aria-labelledby="activity-heading">
+        <table class="ops-table ops-activity-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Who</th>
+              <th>Area &amp; Source</th>
+              <th>Code</th>
+              <th>Activity</th>
+            </tr>
+          </thead>
+          <tbody id="activity-rows"></tbody>
+        </table>
+        <div id="empty-activity" class="empty-state">No team activities matching this filter yet.</div>
+      </div>
+    </section>
+
     <!-- Cash & GST Ledger -->
     <section class="panel ops-section" aria-labelledby="ledger-heading">
       <div class="panel-heading">

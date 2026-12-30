@@ -18,9 +18,36 @@ const el = {
   ledgerRows: document.querySelector('#ledger-rows'),
   emptyLedger: document.querySelector('#empty-ledger'),
   ledgerTotals: document.querySelector('#ledger-totals'),
+  activityRows: document.querySelector('#activity-rows'),
+  emptyActivity: document.querySelector('#empty-activity'),
+  activityFilterActor: document.querySelector('#activity-filter-actor'),
+  activityFilterCategory: document.querySelector('#activity-filter-category'),
+  activityForm: document.querySelector('#activity-form'),
+  activitySubmitBtn: document.querySelector('#activity-submit-btn'),
   experimentForm: document.querySelector('#experiment-form'),
   complianceForm: document.querySelector('#compliance-form'),
   ledgerForm: document.querySelector('#ledger-form'),
+};
+
+let latestActivities = [];
+
+const ACTIVITY_CATEGORY_LABELS = {
+  linkedin_community: 'LinkedIn & Community',
+  sales_outreach: 'Sales & Outreach',
+  product_release: 'Product & Store Release',
+  content_blog: 'Content / Blog',
+  finance_compliance: 'Finance & Compliance',
+  engineering: 'Engineering',
+};
+
+const ACTIVITY_SOURCE_LABELS = {
+  team_log: 'Team Log',
+  campaign_effort: 'Campaign Effort',
+  distribution: 'Published',
+  ops_experiment: 'Initiative Update',
+  ops_gate: 'Gate Update',
+  ops_ledger: 'Ledger',
+  crm_lead: 'CRM Lead',
 };
 
 const SLOT_LABELS = {
@@ -243,8 +270,62 @@ function renderLedger(entries, summary) {
   }
 }
 
+function renderActivities() {
+  const actorFilter = el.activityFilterActor.value;
+  const categoryFilter = el.activityFilterCategory.value;
+  const filtered = latestActivities.filter((item) => {
+    if (actorFilter && item.actor.toLowerCase() !== actorFilter.toLowerCase()) return false;
+    if (categoryFilter && item.category !== categoryFilter) return false;
+    return true;
+  });
+
+  el.activityRows.replaceChildren();
+  el.emptyActivity.hidden = filtered.length > 0;
+
+  for (const item of filtered) {
+    const tr = document.createElement('tr');
+
+    const tdDate = document.createElement('td');
+    tdDate.textContent = item.activityDate;
+
+    const tdActor = document.createElement('td');
+    tdActor.textContent = item.actor;
+
+    const tdArea = document.createElement('td');
+    const areaTitle = document.createElement('div');
+    areaTitle.textContent = ACTIVITY_CATEGORY_LABELS[item.category] ?? item.category;
+    const sourceBadge = document.createElement('span');
+    sourceBadge.className = 'ops-pill';
+    sourceBadge.textContent = ACTIVITY_SOURCE_LABELS[item.source] ?? item.source;
+    tdArea.append(areaTitle, sourceBadge);
+
+    const tdCode = document.createElement('td');
+    tdCode.textContent = item.initiativeCode || '—';
+
+    const tdSummary = document.createElement('td');
+    const summaryEl = document.createElement('strong');
+    summaryEl.textContent = item.summary;
+    tdSummary.append(summaryEl);
+    if (item.minutesSpent !== null && item.minutesSpent !== undefined) {
+      const mins = document.createElement('span');
+      mins.className = 'ops-meta';
+      mins.textContent = ` (${item.minutesSpent}m)`;
+      tdSummary.append(mins);
+    }
+    if (item.details) {
+      const detailsEl = document.createElement('div');
+      detailsEl.className = 'ops-meta';
+      detailsEl.textContent = item.details;
+      tdSummary.append(detailsEl);
+    }
+
+    tr.append(tdDate, tdActor, tdArea, tdCode, tdSummary);
+    el.activityRows.append(tr);
+  }
+}
+
 function renderAll(data) {
-  const { organization, summary, experiments, complianceItems, ledgerEntries } = data;
+  const { organization, summary, experiments, complianceItems, ledgerEntries, activities = [] } = data;
   el.orgSubtitle.textContent = `${organization.legalName} · Unified control plane`;
   el.kpiNetProfit.textContent = formatInr(summary.netProfitMinor);
   const pct = Math.max(0, Math.min(100, Math.round((summary.netProfitMinor / summary.milestoneTargetMinor) * 100)));
@@ -256,8 +337,10 @@ function renderAll(data) {
   el.kpiOpenGatesNote.textContent = `${summary.openComplianceCount} total open gates`;
   el.kpiOpenLeads.textContent = `${summary.openLeads} (${summary.totalLeads} total)`;
 
+  latestActivities = activities;
   renderExperiments(experiments);
   renderCompliance(complianceItems);
+  renderActivities();
   renderLedger(ledgerEntries, summary);
 }
 
@@ -349,8 +432,41 @@ el.ledgerForm.addEventListener('submit', async (event) => {
   }
 });
 
+el.activityFilterActor.addEventListener('change', renderActivities);
+el.activityFilterCategory.addEventListener('change', renderActivities);
+
+el.activityForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  el.activitySubmitBtn.disabled = true;
+  const fd = new FormData(el.activityForm);
+  const rawMinutes = String(fd.get('minutesSpent') ?? '').trim();
+  try {
+    const next = await apiJson(`${opsEndpoint}/activities`, {
+      method: 'POST',
+      body: JSON.stringify({
+        activityDate: fd.get('activityDate'),
+        actor: fd.get('actor'),
+        category: fd.get('category'),
+        initiativeCode: fd.get('initiativeCode'),
+        minutesSpent: rawMinutes ? Number(rawMinutes) : null,
+        summary: fd.get('summary'),
+        outcome: fd.get('outcome'),
+      }),
+    });
+    el.activityForm.reset();
+    el.activityForm.querySelector('[name="activityDate"]').valueAsDate = new Date();
+    renderAll(next);
+    setStatus('Activity logged to team feed.', 'success');
+  } catch (err) {
+    setStatus(err.message, 'error');
+  } finally {
+    el.activitySubmitBtn.disabled = false;
+  }
+});
+
 async function init() {
   el.ledgerForm.querySelector('[name="entryDate"]').valueAsDate = new Date();
+  el.activityForm.querySelector('[name="activityDate"]').valueAsDate = new Date();
   try {
     renderAll(await apiJson(opsEndpoint));
     setStatus('All active bets, store gates, and ledger totals synced.', 'safe');

@@ -9,6 +9,14 @@ const ENTITIES = new Set(['ZENITH', 'PERSONAL']);
 const ENTRY_TYPES = new Set(['receipt', 'expense', 'refund']);
 const GST_MODES = new Set(['none', 'export_lut', 'domestic_inclusive_18', 'domestic_plus_18']);
 const COMPLIANCE_STATUSES = new Set(['blocked', 'in_progress', 'pending', 'done']);
+const ACTIVITY_CATEGORIES = new Set([
+  'linkedin_community',
+  'sales_outreach',
+  'product_release',
+  'content_blog',
+  'finance_compliance',
+  'engineering',
+]);
 
 const MILESTONE_TARGET_MINOR = 100_000; // ₹1,000.00
 
@@ -127,6 +135,180 @@ function mapLedger(row) {
   };
 }
 
+function cleanMinutes(value, field) {
+  if (value === null || value === undefined || value === '') return null;
+  if (!Number.isSafeInteger(value) || value < 0 || value > 1440) {
+    throw new OpsValidationError(`${field} must be an integer between 0 and 1440.`);
+  }
+  return value;
+}
+
+function mapCampaignCategory(activityType = '') {
+  const lower = String(activityType).toLowerCase();
+  if (lower.includes('outreach') || lower.includes('dm') || lower.includes('prospect')) {
+    return 'sales_outreach';
+  }
+  if (lower.includes('comment') || lower.includes('community') || lower.includes('linkedin')) {
+    return 'linkedin_community';
+  }
+  return 'content_blog';
+}
+
+function collectUnifiedActivities(database, organizationId, { experiments, complianceItems, ledgerEntries }) {
+  const teamRows = database.prepare(`
+    SELECT *
+    FROM ops_activities
+    WHERE organization_id = ?
+    ORDER BY activity_date DESC, created_at DESC
+    LIMIT 50
+  `).all(organizationId);
+
+  const effortRows = database.prepare(`
+    SELECT cea.*, c.name AS campaign_name, c.utm_campaign
+    FROM campaign_effort_activities cea
+    JOIN campaigns c ON c.id = cea.campaign_id AND c.organization_id = cea.organization_id
+    WHERE cea.organization_id = ?
+    ORDER BY cea.occurred_at DESC
+    LIMIT 30
+  `).all(organizationId);
+
+  const distributionRows = database.prepare(`
+    SELECT d.*, c.name AS campaign_name, c.utm_campaign, a.title AS asset_title
+    FROM distribution_activities d
+    JOIN campaigns c ON c.id = d.campaign_id AND c.organization_id = d.organization_id
+    LEFT JOIN content_assets a ON a.id = d.content_asset_id AND a.organization_id = d.organization_id
+    WHERE d.organization_id = ?
+    ORDER BY d.occurred_at DESC
+    LIMIT 30
+  `).all(organizationId);
+
+  const leadRows = database.prepare(`
+    SELECT l.id, l.created_at, l.qualification_category, c.full_name, c.company_name,
+      o.slug AS offer_slug, o.name AS offer_name, s.utm_campaign
+    FROM lead_capture_snapshots s
+    JOIN leads l ON l.id = s.lead_id AND l.organization_id = s.organization_id
+    JOIN contacts c ON c.id = l.contact_id AND c.organization_id = l.organization_id
+    JOIN offers o ON o.id = l.offer_id AND o.organization_id = l.organization_id
+    WHERE s.organization_id = ? AND s.is_test = 0
+    ORDER BY l.created_at DESC
+    LIMIT 20
+  `).all(organizationId);
+
+  const items = [];
+
+  for (const row of teamRows) {
+    items.push({
+      id: row.id,
+      source: 'team_log',
+      activityDate: row.activity_date,
+      occurredAt: row.created_at,
+      actor: row.actor,
+      category: row.category,
+      initiativeCode: row.initiative_code,
+      minutesSpent: row.minutes_spent,
+      summary: row.summary,
+      details: row.outcome,
+    });
+  }
+
+  for (const row of effortRows) {
+    items.push({
+      id: `eff_${row.id}`,
+      source: 'campaign_effort',
+      activityDate: String(row.occurred_at).slice(0, 10),
+      occurredAt: row.occurred_at,
+      actor: row.person,
+      category: mapCampaignCategory(row.activity_type),
+      initiativeCode: row.utm_campaign || row.campaign_name,
+      minutesSpent: row.minutes_spent,
+      summary: `${row.activity_type.replaceAll('_', ' ')} · ${row.campaign_name}`,
+      details: row.notes ?? '',
+    });
+  }
+
+  for (const row of distributionRows) {
+    items.push({
+      id: `dist_${row.id}`,
+      source: 'distribution',
+      activityDate: String(row.occurred_at).slice(0, 10),
+      occurredAt: row.occurred_at,
+      actor: row.actor,
+      category: 'content_blog',
+      initiativeCode: row.utm_campaign || row.platform,
+      minutesSpent: null,
+      summary: `Published (${row.platform}): ${row.asset_title || row.campaign_name}`,
+      details: row.publication_url || row.notes || '',
+    });
+  }
+
+  for (const exp of experiments) {
+    if (exp.updatedBy === 'system-seed') continue;
+    items.push({
+      id: `exp_${exp.id}`,
+      source: 'ops_experiment',
+      activityDate: String(exp.updatedAt).slice(0, 10),
+      occurredAt: exp.updatedAt,
+      actor: exp.updatedBy,
+      category: 'engineering',
+      initiativeCode: exp.code,
+      minutesSpent: null,
+      summary: `Initiative [${exp.slotState}]: ${exp.title}`,
+      details: exp.notes || exp.successMetric,
+    });
+  }
+
+  for (const gate of complianceItems) {
+    if (gate.updatedBy === 'system-seed') continue;
+    items.push({
+      id: `gate_${gate.id}`,
+      source: 'ops_gate',
+      activityDate: String(gate.updatedAt).slice(0, 10),
+      occurredAt: gate.updatedAt,
+      actor: gate.owner,
+      category: 'finance_compliance',
+      initiativeCode: gate.platform,
+      minutesSpent: null,
+      summary: `Gate [${gate.status}]: ${gate.title}`,
+      details: gate.details || '',
+    });
+  }
+
+  for (const entry of ledgerEntries) {
+    if (entry.createdBy === 'system-seed') continue;
+    items.push({
+      id: `led_${entry.id}`,
+      source: 'ops_ledger',
+      activityDate: entry.entryDate,
+      occurredAt: entry.createdAt,
+      actor: entry.createdBy,
+      category: 'finance_compliance',
+      initiativeCode: entry.experimentCode,
+      minutesSpent: null,
+      summary: `Ledger ${entry.entryType} (${entry.entity}): ${entry.description}`,
+      details: `Net ${(entry.netMinor / 100).toFixed(2)} INR`,
+    });
+  }
+
+  for (const lead of leadRows) {
+    items.push({
+      id: `lead_${lead.id}`,
+      source: 'crm_lead',
+      activityDate: String(lead.created_at).slice(0, 10),
+      occurredAt: lead.created_at,
+      actor: 'Inbound',
+      category: 'sales_outreach',
+      initiativeCode: lead.utm_campaign || lead.offer_slug,
+      minutesSpent: null,
+      summary: `Lead captured: ${lead.full_name}${lead.company_name ? ` (${lead.company_name})` : ''}`,
+      details: `${lead.offer_name} · ${lead.qualification_category}`,
+    });
+  }
+
+  return items
+    .sort((a, b) => (b.activityDate.localeCompare(a.activityDate) || b.occurredAt.localeCompare(a.occurredAt)))
+    .slice(0, 80);
+}
+
 export function getOpsOverview(database, organizationSlug) {
   const organization = getOrganization(database, organizationSlug);
 
@@ -198,6 +380,12 @@ export function getOpsOverview(database, organizationSlug) {
     netProfitMinor += entry.netMinor;
   }
 
+  const activities = collectUnifiedActivities(database, organization.id, {
+    experiments,
+    complianceItems,
+    ledgerEntries,
+  });
+
   return {
     organization,
     summary: {
@@ -219,6 +407,7 @@ export function getOpsOverview(database, organizationSlug) {
     experiments,
     complianceItems,
     ledgerEntries,
+    activities,
   };
 }
 
@@ -401,6 +590,32 @@ export function recordLedgerEntry(database, organizationSlug, input, actor = 'ad
     id, organization.id, entryDate, entity, experimentCode, entryType,
     gstMode, grossMinor, exGstMinor, gstMinor, feeMinor, netMinor,
     description, new Date().toISOString(), actor,
+  );
+
+  return getOpsOverview(database, organizationSlug);
+}
+
+export function recordActivity(database, organizationSlug, input, loggedBy = 'admin') {
+  const organization = getOrganization(database, organizationSlug);
+  const activityDate = cleanDate(input.activityDate, 'activityDate');
+  if (!activityDate) throw new OpsValidationError('activityDate is required.');
+  const actor = cleanText(input.actor ?? loggedBy, 'actor', { required: true, max: 60 });
+  const category = cleanText(input.category, 'category', { required: true, max: 32 });
+  if (!ACTIVITY_CATEGORIES.has(category)) throw new OpsValidationError('Invalid activity category.');
+  const initiativeCode = cleanText(input.initiativeCode ?? '', 'initiativeCode', { max: 64 });
+  const minutesSpent = cleanMinutes(input.minutesSpent, 'minutesSpent');
+  const summary = cleanText(input.summary, 'summary', { required: true, max: 240 });
+  const outcome = cleanText(input.outcome ?? '', 'outcome', { max: 300 });
+
+  const id = `ops_act_${randomUUID().slice(0, 12)}`;
+  database.prepare(`
+    INSERT INTO ops_activities (
+      id, organization_id, activity_date, actor, category, initiative_code,
+      minutes_spent, summary, outcome, created_at, created_by
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id, organization.id, activityDate, actor, category, initiativeCode,
+    minutesSpent, summary, outcome, new Date().toISOString(), loggedBy,
   );
 
   return getOpsOverview(database, organizationSlug);

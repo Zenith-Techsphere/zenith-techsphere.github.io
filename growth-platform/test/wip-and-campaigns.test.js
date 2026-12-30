@@ -4,7 +4,7 @@ import { PassThrough } from 'node:stream';
 import { describe, test } from 'node:test';
 
 import { provisionUser } from '../src/auth-service.js';
-import { listCampaignOptions, listCampaigns } from '../src/campaign-service.js';
+import { listCampaignOptions, listCampaigns, recordCampaignEffort } from '../src/campaign-service.js';
 import { openDatabase } from '../src/database.js';
 import { createGrowthServer } from '../src/production-server.js';
 
@@ -193,6 +193,76 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
     assert.equal(detailRes.statusCode, 200);
     const detail = JSON.parse(detailRes.payload);
     assert.equal(detail.campaign.name, 'HomoeoNote — Clinic Pilot Wave 1');
+    database.close();
+  });
+
+  test('logs team activities and combines ops gates, campaign effort, and manual logs in unified feed', async () => {
+    const database = openDatabase(':memory:');
+    const server = createGrowthServer({ database, config });
+    const { cookie, csrf } = await loginCookie(server, database);
+
+    // Seeded items should not flood the timeline before human actions occur
+    const initialRes = await dispatch(server, {
+      url: '/api/v1/organizations/zenith-techsphere/ops',
+      headers: { cookie },
+    });
+    assert.equal(initialRes.statusCode, 200);
+    assert.equal(JSON.parse(initialRes.payload).activities.length, 0);
+
+    // Validation check on invalid category
+    const badRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/ops/activities',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        activityDate: '2026-12-30',
+        actor: 'Nainshee',
+        category: 'invalid_area',
+        summary: 'Bad category test',
+      },
+    });
+    assert.equal(badRes.statusCode, 400);
+
+    // Record a manual team activity
+    const postRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/ops/activities',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        activityDate: '2026-12-30',
+        actor: 'Nainshee',
+        category: 'linkedin_community',
+        initiativeCode: 'axiom',
+        minutesSpent: 35,
+        summary: 'Replied to Virat on SPSS/AMOS research workflow & commented on 5 scholar posts',
+        outcome: 'Warm conversation continuing',
+      },
+    });
+    assert.equal(postRes.statusCode, 201);
+
+    // Log campaign effort and flip a compliance gate owner
+    recordCampaignEffort(database, 'zenith-techsphere', 'campaign_nainshee_linkedin_trust', {
+      activityType: 'community_commenting',
+      minutesSpent: 20,
+      person: 'Nainshee',
+      notes: 'Natural replies on research threads',
+    });
+    const patchGateRes = await dispatch(server, {
+      method: 'PATCH',
+      url: '/api/v1/organizations/zenith-techsphere/ops/compliance/ops_comp_apple_bank',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: { owner: 'Arpan' },
+    });
+    assert.equal(patchGateRes.statusCode, 200);
+
+    const combined = JSON.parse(patchGateRes.payload).activities;
+    const sources = new Set(combined.map((item) => item.source));
+    assert.ok(sources.has('team_log'));
+    assert.ok(sources.has('campaign_effort'));
+    assert.ok(sources.has('ops_gate'));
+    const teamEntry = combined.find((item) => item.source === 'team_log');
+    assert.equal(teamEntry.actor, 'Nainshee');
+    assert.equal(teamEntry.minutesSpent, 35);
     database.close();
   });
 });

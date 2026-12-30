@@ -32,7 +32,7 @@ import { listCampaignOptions } from './campaign-service.js';
 import {
   OpsNotFoundError, OpsValidationError,
   createComplianceItem, createExperiment, getOpsOverview,
-  recordLedgerEntry, updateComplianceItem, updateExperiment,
+  recordActivity, recordLedgerEntry, updateComplianceItem, updateExperiment,
   updateOpsSettings,
 } from './ops-service.js';
 import { createRateLimiter } from './rate-limiter.js';
@@ -274,6 +274,8 @@ export function createGrowthServer({ database, config }) {
       if (opsComplianceRoute && request.method === 'PATCH') return sendJson(response, config, 200, updateComplianceItem(database, opsComplianceRoute[1], decodeURIComponent(opsComplianceRoute[2]), await readJsonBody(request), session.username));
       const opsSettingsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/settings$/);
       if (opsSettingsRoute && request.method === 'PATCH') return sendJson(response, config, 200, updateOpsSettings(database, opsSettingsRoute[1], await readJsonBody(request), session.username));
+      const opsActivitiesRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops\/activities$/);
+      if (opsActivitiesRoute && request.method === 'POST') return sendJson(response, config, 201, recordActivity(database, opsActivitiesRoute[1], await readJsonBody(request), session.username));
 
       if (request.method === 'GET' && files.has(url.pathname)) {
         const [filename, privateFile] = files.get(url.pathname);

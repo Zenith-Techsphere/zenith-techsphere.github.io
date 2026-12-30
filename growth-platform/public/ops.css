@@ -224,3 +224,91 @@
     grid-column: span 1;
   }
 }
+
+.ops-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.ops-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ops-filter-field select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.84rem;
+}
+
+.ops-subheading {
+  margin: 0.25rem 0 0;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--navy);
+}
+
+.ops-span-full {
+  grid-column: 1 / -1;
+}
+
+.ops-activity-wrap {
+  max-block-size: min(480px, 70vh);
+  container-type: inline-size;
+}
+
+.ops-activity-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+@container (width < 600px) {
+  .ops-activity-table,
+  .ops-activity-table thead,
+  .ops-activity-table tbody,
+  .ops-activity-table tr,
+  .ops-activity-table th,
+  .ops-activity-table td {
+    display: block;
+  }
+
+  .ops-activity-table thead {
+    display: none;
+  }
+
+  .ops-activity-table tr {
+    margin-block-end: 0.9rem;
+    border: 1px solid var(--border);
+    padding: 0.35rem 0;
+  }
+
+  .ops-activity-table td {
+    border-bottom: 0;
+    padding: 0.3rem 0.75rem;
+  }
+
+  .ops-activity-table td::before {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-inline-end: 0.45rem;
+  }
+
+  .ops-activity-table td:nth-child(1)::before { content: "Date: "; }
+  .ops-activity-table td:nth-child(2)::before { content: "Who: "; }
+  .ops-activity-table td:nth-child(3)::before { content: "Area: "; }
+  .ops-activity-table td:nth-child(4)::before { content: "Code: "; }
+  .ops-activity-table td:nth-child(5)::before { content: "Activity: "; }
+}
