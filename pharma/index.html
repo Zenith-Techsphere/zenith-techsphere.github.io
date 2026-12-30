@@ -706,6 +706,12 @@
         el("print-pharm").textContent = state.pharm;
         el("print-phone").textContent = state.phone;
 
+        // Keep preview stock timestamp current so stores always see a valid within-7-day example
+        const todayStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        if (!el("stock-updated-badge").textContent.includes("CSV Live Synced")) {
+          el("stock-updated-badge").textContent = "Updated: " + todayStr + " (Within 7-Day Limit)";
+        }
+
         // Mailto sync
         const subject = encodeURIComponent("Activate UP FSDA Portal: " + state.name);
         const body = encodeURIComponent("Namaste Zenith Techsphere team,\n\nPlease activate the UP FSDA compliance portal for:\nStore: " + state.name + "\nPhone: " + state.phone + "\nPreview URL: " + shareUrl + "\n");
