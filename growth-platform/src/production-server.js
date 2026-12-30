@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   AcquisitionConflictError, AcquisitionNotFoundError, AcquisitionValidationError,
-  captureAcquisitionLead, getAcquisitionLeadDetail, listAcquisitionLeads,
+  captureAcquisitionLead, createManualLead, getAcquisitionLeadDetail, listAcquisitionLeads,
   listCrmOptions, moveAcquisitionLeadStage,
 } from './acquisition-service.js';
 import { AnalyticsValidationError, recordPublicAnalyticsEvent } from './analytics-service.js';
@@ -44,7 +44,8 @@ const PUBLIC_DIRECTORY = join(PROJECT_DIRECTORY, 'public');
 const MAX_BODY_BYTES = 16 * 1024;
 
 const files = new Map([
-  ['/', ['index.html', true]], ['/app.js', ['app.js', true]], ['/styles.css', ['styles.css', true]],
+  ['/', ['ops.html', true]], ['/budget', ['index.html', true]], ['/budget/', ['index.html', true]],
+  ['/app.js', ['app.js', true]], ['/styles.css', ['styles.css', true]],
   ['/crm', ['crm.html', true]], ['/crm/', ['crm.html', true]], ['/crm.js', ['crm.js', true]], ['/crm.css', ['crm.css', true]],
   ['/campaigns', ['campaigns.html', true]], ['/campaigns/', ['campaigns.html', true]], ['/campaigns.js', ['campaigns.js', true]], ['/campaigns.css', ['campaigns.css', true]],
   ['/ops', ['ops.html', true]], ['/ops/', ['ops.html', true]], ['/ops.js', ['ops.js', true]], ['/ops.css', ['ops.css', true]],
@@ -259,6 +260,7 @@ export function createGrowthServer({ database, config }) {
       if (leadRoute && request.method === 'GET') return sendJson(response, config, 200, getAcquisitionLeadDetail(database, leadRoute[1], decodeURIComponent(leadRoute[2])));
       const leadsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/leads$/);
       if (leadsRoute && request.method === 'GET') return sendJson(response, config, 200, { leads: listAcquisitionLeads(database, leadsRoute[1], { limit: Number(url.searchParams.get('limit') ?? 50), stage: url.searchParams.get('stage'), qualification: url.searchParams.get('qualification'), source: url.searchParams.get('source'), offer: url.searchParams.get('offer') }) });
+      if (leadsRoute && request.method === 'POST') return sendJson(response, config, 201, createManualLead(database, leadsRoute[1], await readJsonBody(request), session.username));
 
       const opsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/ops$/);
       if (opsRoute && request.method === 'GET') return sendJson(response, config, 200, getOpsOverview(database, opsRoute[1]));

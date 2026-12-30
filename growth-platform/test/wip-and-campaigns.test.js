@@ -265,4 +265,72 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
     assert.equal(teamEntry.minutesSpent, 35);
     database.close();
   });
+
+  test('routes / to ops and /budget/ to budget, persists handover note, and rolls manual warm DM leads into dailyFocus', async () => {
+    const database = openDatabase(':memory:');
+    const server = createGrowthServer({ database, config });
+    const { cookie, csrf } = await loginCookie(server, database);
+
+    const rootPage = await dispatch(server, { url: '/', headers: { cookie } });
+    assert.equal(rootPage.statusCode, 200);
+    assert.match(rootPage.payload, /Company Command/);
+
+    const budgetPage = await dispatch(server, { url: '/budget/', headers: { cookie } });
+    assert.equal(budgetPage.statusCode, 200);
+    assert.match(budgetPage.payload, /Acquisition budget/);
+
+    const handoverRes = await dispatch(server, {
+      method: 'PATCH',
+      url: '/api/v1/organizations/zenith-techsphere/ops/settings',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: { handoverNote: 'Follow up Virat DM on SPSS/AMOS & verify Razorpay UPI.' },
+    });
+    assert.equal(handoverRes.statusCode, 200);
+    const handoverOverview = JSON.parse(handoverRes.payload);
+    assert.equal(handoverOverview.summary.wipLimit, 2);
+    assert.equal(handoverOverview.summary.handoverNote, 'Follow up Virat DM on SPSS/AMOS & verify Razorpay UPI.');
+    assert.equal(handoverOverview.summary.handoverUpdatedBy, 'founder-wip');
+
+    const badPhoneRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/leads',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        fullName: 'Virat Kumar Pandey',
+        offerSlug: 'axiom-research',
+        phone: '9876543210',
+        requirement: 'Research paper citation workflow via SPSS/AMOS',
+      },
+    });
+    assert.equal(badPhoneRes.statusCode, 400);
+
+    const todayDate = handoverOverview.summary.todayDate;
+    const warmLeadRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/leads',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        fullName: 'Virat Kumar Pandey',
+        companyName: 'Research Scholar',
+        offerSlug: 'axiom-research',
+        source: 'linkedin',
+        channel: 'linkedin_dm',
+        qualificationCategory: 'high_intent',
+        followUpDate: todayDate,
+        sourceUrl: 'https://www.linkedin.com/in/example-virat',
+        requirement: 'Wants App Store link for offline research workflow with SPSS/AMOS.',
+      },
+    });
+    assert.equal(warmLeadRes.statusCode, 201);
+    const createdLead = JSON.parse(warmLeadRes.payload);
+    assert.equal(createdLead.fullName, 'Virat Kumar Pandey');
+
+    const opsAfterLead = JSON.parse((await dispatch(server, {
+      url: '/api/v1/organizations/zenith-techsphere/ops',
+      headers: { cookie },
+    })).payload);
+    assert.ok(opsAfterLead.dailyFocus.some((item) => item.kind === 'lead_followup' && item.title.includes('Virat Kumar Pandey')));
+    assert.ok(opsAfterLead.activities.some((item) => item.source === 'crm_lead' && item.summary.includes('Virat Kumar Pandey')));
+    database.close();
+  });
 });

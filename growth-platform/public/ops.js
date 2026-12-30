@@ -13,6 +13,13 @@ const el = {
   kpiBlockedGates: document.querySelector('#kpi-blocked-gates'),
   kpiOpenGatesNote: document.querySelector('#kpi-open-gates-note'),
   kpiOpenLeads: document.querySelector('#kpi-open-leads'),
+  focusCount: document.querySelector('#focus-count'),
+  handoverForm: document.querySelector('#handover-form'),
+  handoverNote: document.querySelector('#handover-note'),
+  handoverMeta: document.querySelector('#handover-meta'),
+  handoverSaveBtn: document.querySelector('#handover-save-btn'),
+  dailyFocusList: document.querySelector('#daily-focus-list'),
+  emptyFocus: document.querySelector('#empty-focus'),
   experimentsList: document.querySelector('#experiments-list'),
   complianceRows: document.querySelector('#compliance-rows'),
   ledgerRows: document.querySelector('#ledger-rows'),
@@ -270,6 +277,46 @@ function renderLedger(entries, summary) {
   }
 }
 
+const URGENCY_LABELS = {
+  overdue: 'Overdue',
+  due_today: 'Due Today',
+  blocked: 'Blocked',
+  due_soon: 'Due Soon',
+};
+
+function renderDailyFocus(items = [], todayDate = '') {
+  el.dailyFocusList.replaceChildren();
+  el.emptyFocus.hidden = items.length > 0;
+  el.focusCount.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}${todayDate ? ` · ${todayDate}` : ''}`;
+
+  for (const item of items) {
+    const row = document.createElement('article');
+    row.className = 'ops-focus-item';
+
+    const left = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const meta = document.createElement('p');
+    meta.className = 'ops-meta';
+    meta.textContent = `${item.owner}${item.dueDate ? ` · Due ${item.dueDate}` : ''}${item.details ? ` — ${item.details}` : ''}`;
+    left.append(title, meta);
+
+    const right = document.createElement('div');
+    right.className = 'ops-focus-right';
+    const badge = document.createElement('span');
+    badge.className = 'ops-pill';
+    badge.dataset.urgency = item.urgency;
+    badge.textContent = URGENCY_LABELS[item.urgency] ?? item.urgency;
+    const link = document.createElement('a');
+    link.href = item.linkHref || '#';
+    link.textContent = 'Open →';
+    right.append(badge, link);
+
+    row.append(left, right);
+    el.dailyFocusList.append(row);
+  }
+}
+
 function renderActivities() {
   const actorFilter = el.activityFilterActor.value;
   const categoryFilter = el.activityFilterCategory.value;
@@ -325,7 +372,7 @@ function renderActivities() {
 }
 
 function renderAll(data) {
-  const { organization, summary, experiments, complianceItems, ledgerEntries, activities = [] } = data;
+  const { organization, summary, dailyFocus = [], experiments, complianceItems, ledgerEntries, activities = [] } = data;
   el.orgSubtitle.textContent = `${organization.legalName} · Unified control plane`;
   el.kpiNetProfit.textContent = formatInr(summary.netProfitMinor);
   const pct = Math.max(0, Math.min(100, Math.round((summary.netProfitMinor / summary.milestoneTargetMinor) * 100)));
@@ -336,13 +383,35 @@ function renderAll(data) {
   el.kpiBlockedGates.textContent = String(summary.blockedComplianceCount);
   el.kpiOpenGatesNote.textContent = `${summary.openComplianceCount} total open gates`;
   el.kpiOpenLeads.textContent = `${summary.openLeads} (${summary.totalLeads} total)`;
+  el.handoverNote.value = summary.handoverNote ?? '';
+  el.handoverMeta.textContent = summary.handoverUpdatedAt
+    ? `Saved ${String(summary.handoverUpdatedAt).slice(0, 16).replace('T', ' ')} by ${summary.handoverUpdatedBy || 'team'}`
+    : 'Not saved yet';
 
   latestActivities = activities;
+  renderDailyFocus(dailyFocus, summary.todayDate);
   renderExperiments(experiments);
   renderCompliance(complianceItems);
   renderActivities();
   renderLedger(ledgerEntries, summary);
 }
+
+el.handoverForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  el.handoverSaveBtn.disabled = true;
+  try {
+    const next = await apiJson(`${opsEndpoint}/settings`, {
+      method: 'PATCH',
+      body: JSON.stringify({ handoverNote: el.handoverNote.value }),
+    });
+    renderAll(next);
+    setStatus('Session handover note saved.', 'success');
+  } catch (err) {
+    setStatus(err.message, 'error');
+  } finally {
+    el.handoverSaveBtn.disabled = false;
+  }
+});
 
 el.wipForm.addEventListener('submit', async (event) => {
   event.preventDefault();

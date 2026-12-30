@@ -16,7 +16,7 @@
       <span class="brand-mark">Z</span>
       <span><strong>Zenith Growth</strong><small>Lead control plane</small></span>
     </a>
-    <nav><a href="/ops/">Ops</a><a aria-current="page" href="/crm/">Leads</a><a href="/campaigns/">Campaigns</a><a href="/">Budget</a><a href="/solutions/whatsapp-crm-workflow/">Test landing page</a><button data-logout type="button">Sign out</button></nav>
+    <nav><a href="/ops/">Ops</a><a aria-current="page" href="/crm/">Leads</a><a href="/campaigns/">Campaigns</a><a href="/budget/">Budget</a><a href="/solutions/whatsapp-crm-workflow/">Test landing page</a><button data-logout type="button">Sign out</button></nav>
   </header>
 
   <main id="main">
@@ -25,6 +25,47 @@
       <div class="zero-spend"><span>Approved ad budget</span><strong>₹0</strong><small>Paid campaigns remain inactive</small></div>
     </section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <details id="manual-lead-panel" class="manual-lead-panel">
+      <summary>Quick Add Warm DM / Offline Lead</summary>
+      <form id="manual-lead-form" class="manual-lead-form">
+        <label for="ml-name">Full name<input id="ml-name" name="fullName" required maxlength="120" placeholder="Virat Kumar Pandey"></label>
+        <label for="ml-company">Company / Institution<input id="ml-company" name="companyName" maxlength="160" placeholder="Research Scholar / Lucknow Store"></label>
+        <label for="ml-role">Role<input id="ml-role" name="roleTitle" maxlength="120" placeholder="Researcher / Owner"></label>
+        <label for="ml-offer">Product / Offer<select id="ml-offer" name="offerSlug" required></select></label>
+        <label for="ml-source">Source
+          <select id="ml-source" name="source" required>
+            <option value="linkedin">LinkedIn</option>
+            <option value="referral">Referral</option>
+            <option value="organic">Organic</option>
+            <option value="direct">Direct</option>
+          </select>
+        </label>
+        <label for="ml-channel">Channel
+          <select id="ml-channel" name="channel" required>
+            <option value="linkedin_dm">LinkedIn DM</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="phone">Phone Call</option>
+            <option value="walk_in">Walk-in / Field</option>
+            <option value="email">Email</option>
+          </select>
+        </label>
+        <label for="ml-qual">Fit level
+          <select id="ml-qual" name="qualificationCategory" required>
+            <option value="qualified">Qualified</option>
+            <option value="high_intent">High intent</option>
+            <option value="potential_fit">Potential fit</option>
+          </select>
+        </label>
+        <label for="ml-followup">Follow-up date<input id="ml-followup" name="followUpDate" type="date"></label>
+        <label for="ml-phone">Phone (E.164, optional)<input id="ml-phone" name="phone" type="tel" maxlength="24" placeholder="+919876543210"></label>
+        <label for="ml-email">Email (optional)<input id="ml-email" name="email" type="email" maxlength="254" placeholder="name@example.com"></label>
+        <label for="ml-city">City (optional)<input id="ml-city" name="city" maxlength="80" placeholder="Lucknow"></label>
+        <label for="ml-url">Profile / Chat URL (optional)<input id="ml-url" name="sourceUrl" type="url" maxlength="500" placeholder="https://www.linkedin.com/in/..."></label>
+        <label for="ml-req" class="full-span">Context / Requirement<input id="ml-req" name="requirement" required maxlength="1000" placeholder="Asking about SPSS/AMOS workflow &amp; App Store link"></label>
+        <div class="full-span"><button id="manual-lead-submit" type="submit">Add to Lead CRM</button></div>
+      </form>
+    </details>
 
     <section class="filters" aria-label="Lead filters">
       <label>Stage<select id="filter-stage"><option value="">All stages</option></select></label>

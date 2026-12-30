@@ -62,11 +62,22 @@ function cleanMinor(value, field, { positive = false } = {}) {
   return value;
 }
 
-function getWipLimit(database, organizationId) {
+function getOpsSettings(database, organizationId) {
   const row = database.prepare(`
-    SELECT wip_limit FROM ops_settings WHERE organization_id = ?
+    SELECT wip_limit, handover_note, handover_updated_at, handover_updated_by
+    FROM ops_settings
+    WHERE organization_id = ?
   `).get(organizationId);
-  return Number(row?.wip_limit ?? 2);
+  return {
+    wipLimit: Number(row?.wip_limit ?? 2),
+    handoverNote: row?.handover_note ?? '',
+    handoverUpdatedAt: row?.handover_updated_at ?? null,
+    handoverUpdatedBy: row?.handover_updated_by ?? null,
+  };
+}
+
+function getWipLimit(database, organizationId) {
+  return getOpsSettings(database, organizationId).wipLimit;
 }
 
 function ensureActiveCapacity(database, organizationId, nextSlotState, currentSlotState = null, excludeId = null) {
@@ -152,6 +163,130 @@ function mapCampaignCategory(activityType = '') {
     return 'linkedin_community';
   }
   return 'content_blog';
+}
+
+function addDaysIso(dateStr, days) {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(year, month - 1, day + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+function classifyDueUrgency(dateStr, todayDate, fallbackUrgency = 'due_soon') {
+  if (!dateStr) return fallbackUrgency;
+  if (dateStr < todayDate) return 'overdue';
+  if (dateStr === todayDate) return 'due_today';
+  return fallbackUrgency;
+}
+
+function collectDailyFocus(database, organizationId, { experiments, complianceItems }, now = new Date()) {
+  const todayDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now);
+  const gateHorizon = addDaysIso(todayDate, 7);
+  const followUpHorizon = addDaysIso(todayDate, 3);
+  const experimentHorizon = addDaysIso(todayDate, 14);
+  const focus = [];
+
+  for (const gate of complianceItems) {
+    if (gate.status === 'done') continue;
+    const isSoon = gate.dueDate && gate.dueDate <= gateHorizon;
+    if (gate.status !== 'blocked' && !isSoon) continue;
+    const urgency = classifyDueUrgency(
+      gate.dueDate,
+      todayDate,
+      gate.status === 'blocked' ? 'blocked' : 'due_soon',
+    );
+    focus.push({
+      id: `focus_gate_${gate.id}`,
+      kind: 'gate',
+      urgency,
+      dueDate: gate.dueDate,
+      owner: gate.owner,
+      title: `${gate.platform}: ${gate.title}`,
+      details: gate.details,
+      linkHref: '/ops/#compliance-heading',
+    });
+  }
+
+  for (const exp of experiments) {
+    if (!ACTIVE_SLOTS.has(exp.slotState) || !exp.killDate) continue;
+    if (exp.killDate > experimentHorizon) continue;
+    focus.push({
+      id: `focus_exp_${exp.id}`,
+      kind: 'experiment',
+      urgency: classifyDueUrgency(exp.killDate, todayDate, 'due_soon'),
+      dueDate: exp.killDate,
+      owner: exp.updatedBy === 'system-seed' ? 'Team' : exp.updatedBy,
+      title: `Gate review (${exp.code}): ${exp.title}`,
+      details: exp.successMetric,
+      linkHref: '/ops/#experiments-heading',
+    });
+  }
+
+  const followUpRows = database.prepare(`
+    SELECT f.id, f.reason, f.due_at, l.id AS lead_id, c.full_name, c.company_name,
+      o.name AS offer_name, ps.name AS stage_name
+    FROM follow_ups f
+    JOIN leads l ON l.id = f.lead_id AND l.organization_id = f.organization_id
+    JOIN lead_capture_snapshots s ON s.lead_id = l.id AND s.organization_id = l.organization_id
+    JOIN contacts c ON c.id = l.contact_id AND c.organization_id = l.organization_id
+    JOIN offers o ON o.id = l.offer_id AND o.organization_id = l.organization_id
+    JOIN pipeline_stages ps ON ps.id = l.current_stage_id AND ps.organization_id = l.organization_id
+    WHERE f.organization_id = ?
+      AND f.status = 'open'
+      AND s.is_test = 0
+      AND ps.classification = 'open'
+      AND substr(f.due_at, 1, 10) <= ?
+    ORDER BY f.due_at ASC
+    LIMIT 20
+  `).all(organizationId, followUpHorizon);
+
+  for (const row of followUpRows) {
+    const dueDate = String(row.due_at).slice(0, 10);
+    focus.push({
+      id: `focus_fu_${row.id}`,
+      kind: 'lead_followup',
+      urgency: classifyDueUrgency(dueDate, todayDate, 'due_soon'),
+      dueDate,
+      owner: 'Sales',
+      title: `Lead follow-up: ${row.full_name}${row.company_name ? ` (${row.company_name})` : ''}`,
+      details: `${row.offer_name} · ${row.stage_name} · ${row.reason.replaceAll('_', ' ')}`,
+      linkHref: '/crm/',
+    });
+  }
+
+  const outreachRows = database.prepare(`
+    SELECT op.id, op.prospect_business, op.status, op.next_follow_up_at, op.next_step, c.name AS campaign_name
+    FROM outreach_prospects op
+    JOIN campaigns c ON c.id = op.campaign_id AND c.organization_id = op.organization_id
+    WHERE op.organization_id = ?
+      AND op.status IN ('identified', 'reviewed', 'contacted', 'responded')
+      AND op.next_follow_up_at IS NOT NULL
+      AND substr(op.next_follow_up_at, 1, 10) <= ?
+    ORDER BY op.next_follow_up_at ASC
+    LIMIT 15
+  `).all(organizationId, followUpHorizon);
+
+  for (const row of outreachRows) {
+    const dueDate = String(row.next_follow_up_at).slice(0, 10);
+    focus.push({
+      id: `focus_out_${row.id}`,
+      kind: 'outreach',
+      urgency: classifyDueUrgency(dueDate, todayDate, 'due_soon'),
+      dueDate,
+      owner: 'Outreach',
+      title: `Outreach (${row.status}): ${row.prospect_business}`,
+      details: `${row.campaign_name}${row.next_step ? ` · ${row.next_step}` : ''}`,
+      linkHref: '/campaigns/',
+    });
+  }
+
+  const priority = { overdue: 0, due_today: 1, blocked: 2, due_soon: 3 };
+  return {
+    todayDate,
+    items: focus.sort((a, b) => (
+      (priority[a.urgency] ?? 9) - (priority[b.urgency] ?? 9)
+      || (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31')
+    )),
+  };
 }
 
 function collectUnifiedActivities(database, organizationId, { experiments, complianceItems, ledgerEntries }) {
@@ -309,10 +444,11 @@ function collectUnifiedActivities(database, organizationId, { experiments, compl
     .slice(0, 80);
 }
 
-export function getOpsOverview(database, organizationSlug) {
+export function getOpsOverview(database, organizationSlug, now = new Date()) {
   const organization = getOrganization(database, organizationSlug);
 
-  const wipLimit = getWipLimit(database, organization.id);
+  const settings = getOpsSettings(database, organization.id);
+  const wipLimit = settings.wipLimit;
 
   const experiments = database.prepare(`
     SELECT *
@@ -380,6 +516,7 @@ export function getOpsOverview(database, organizationSlug) {
     netProfitMinor += entry.netMinor;
   }
 
+  const daily = collectDailyFocus(database, organization.id, { experiments, complianceItems }, now);
   const activities = collectUnifiedActivities(database, organization.id, {
     experiments,
     complianceItems,
@@ -391,6 +528,11 @@ export function getOpsOverview(database, organizationSlug) {
     summary: {
       activeCount: experiments.filter((item) => ACTIVE_SLOTS.has(item.slotState)).length,
       wipLimit,
+      todayDate: daily.todayDate,
+      handoverNote: settings.handoverNote,
+      handoverUpdatedAt: settings.handoverUpdatedAt,
+      handoverUpdatedBy: settings.handoverUpdatedBy,
+      dailyFocusCount: daily.items.length,
       blockedComplianceCount: complianceItems.filter((item) => item.status === 'blocked').length,
       openComplianceCount: complianceItems.filter((item) => item.status !== 'done').length,
       totalLeads: Number(crmCounts?.total_leads ?? 0),
@@ -404,6 +546,7 @@ export function getOpsOverview(database, organizationSlug) {
       netProfitMinor,
       milestoneTargetMinor: MILESTONE_TARGET_MINOR,
     },
+    dailyFocus: daily.items,
     experiments,
     complianceItems,
     ledgerEntries,
@@ -438,18 +581,41 @@ export function createExperiment(database, organizationSlug, input, actor = 'adm
 
 export function updateOpsSettings(database, organizationSlug, input, actor = 'admin') {
   const organization = getOrganization(database, organizationSlug);
-  const wipLimit = Number(input?.wipLimit);
+  const current = getOpsSettings(database, organization.id);
+  const wipLimit = input?.wipLimit !== undefined ? Number(input.wipLimit) : current.wipLimit;
   if (!Number.isInteger(wipLimit) || wipLimit < 1 || wipLimit > 50) {
     throw new OpsValidationError('wipLimit must be an integer between 1 and 50.');
   }
+
+  const now = new Date().toISOString();
+  const hasHandover = input?.handoverNote !== undefined;
+  const handoverNote = hasHandover
+    ? cleanText(input.handoverNote ?? '', 'handoverNote', { max: 1000 })
+    : current.handoverNote;
+  const handoverUpdatedAt = hasHandover ? now : current.handoverUpdatedAt;
+  const handoverUpdatedBy = hasHandover ? actor : current.handoverUpdatedBy;
+
   database.prepare(`
-    INSERT INTO ops_settings (organization_id, wip_limit, updated_at, updated_by)
-    VALUES (?, ?, ?, ?)
+    INSERT INTO ops_settings (
+      organization_id, wip_limit, updated_at, updated_by,
+      handover_note, handover_updated_at, handover_updated_by
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(organization_id) DO UPDATE SET
       wip_limit = excluded.wip_limit,
       updated_at = excluded.updated_at,
-      updated_by = excluded.updated_by
-  `).run(organization.id, wipLimit, new Date().toISOString(), actor);
+      updated_by = excluded.updated_by,
+      handover_note = excluded.handover_note,
+      handover_updated_at = excluded.handover_updated_at,
+      handover_updated_by = excluded.handover_updated_by
+  `).run(
+    organization.id,
+    wipLimit,
+    now,
+    actor,
+    handoverNote,
+    handoverUpdatedAt,
+    handoverUpdatedBy,
+  );
 
   return getOpsOverview(database, organizationSlug);
 }

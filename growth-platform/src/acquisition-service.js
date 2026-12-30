@@ -412,10 +412,13 @@ function findContact(database, organizationId, emailNormalized, phoneE164) {
     `).get(organizationId, emailNormalized);
     if (byEmail) return byEmail;
   }
-  return database.prepare(`
-    SELECT id FROM contacts
-    WHERE organization_id = ? AND phone_e164 = ?
-  `).get(organizationId, phoneE164);
+  if (phoneE164) {
+    return database.prepare(`
+      SELECT id FROM contacts
+      WHERE organization_id = ? AND phone_e164 = ?
+    `).get(organizationId, phoneE164);
+  }
+  return null;
 }
 
 function payloadHash(input) {
@@ -1043,6 +1046,194 @@ export function moveAcquisitionLeadStage(
     );
     database.exec('COMMIT;');
     return { stageCode: target.code, stageName: target.name, updatedAt: timestamp };
+  } catch (error) {
+    database.exec('ROLLBACK;');
+    throw error;
+  }
+}
+
+const MANUAL_LEAD_SOURCES = new Set(['linkedin', 'referral', 'organic', 'direct']);
+const MANUAL_LEAD_CATEGORIES = new Set(['potential_fit', 'qualified', 'high_intent']);
+const MANUAL_LEAD_CHANNELS = new Set(['linkedin_dm', 'whatsapp', 'phone', 'email', 'walk_in']);
+
+export function createManualLead(database, organizationSlug, rawInput, actor = 'admin', now = new Date()) {
+  const organization = database.prepare(`
+    SELECT id FROM organizations WHERE slug = ?
+  `).get(organizationSlug);
+  if (!organization) throw new AcquisitionNotFoundError('organization not found');
+
+  const fullName = requireText(rawInput?.fullName, 'fullName', 120);
+  const companyName = cleanOptionalText(rawInput?.companyName, 160, 'companyName') ?? 'Direct / Individual';
+  const roleTitle = cleanOptionalText(rawInput?.roleTitle, 120, 'roleTitle');
+  const city = cleanOptionalText(rawInput?.city, 80, 'city');
+  const email = normalizeEmail(rawInput?.email);
+  const rawPhone = cleanOptionalText(rawInput?.phone, 24, 'phone');
+  const phone = rawPhone ? normalizePhone(rawPhone) : null;
+  const offerSlug = requireText(rawInput?.offerSlug, 'offerSlug', 100);
+  const source = cleanOptionalText(rawInput?.source, 40, 'source') ?? 'linkedin';
+  if (!MANUAL_LEAD_SOURCES.has(source)) {
+    throw new AcquisitionValidationError('source is invalid');
+  }
+  const channel = cleanOptionalText(rawInput?.channel, 40, 'channel') ?? 'linkedin_dm';
+  if (!MANUAL_LEAD_CHANNELS.has(channel)) {
+    throw new AcquisitionValidationError('channel is invalid');
+  }
+  const qualificationCategory = cleanOptionalText(rawInput?.qualificationCategory, 40, 'qualificationCategory') ?? 'qualified';
+  if (!MANUAL_LEAD_CATEGORIES.has(qualificationCategory)) {
+    throw new AcquisitionValidationError('qualificationCategory is invalid');
+  }
+  const requirement = requireText(rawInput?.requirement, 'requirement', 1000);
+  const followUpDate = cleanOptionalText(rawInput?.followUpDate, 20, 'followUpDate');
+  if (followUpDate && !/^\d{4}-\d{2}-\d{2}$/.test(followUpDate)) {
+    throw new AcquisitionValidationError('followUpDate must use YYYY-MM-DD format');
+  }
+  const followUpReason = cleanOptionalText(rawInput?.followUpReason, 120, 'followUpReason') ?? 'follow_up_warm_lead';
+  const sourceUrl = cleanOptionalText(rawInput?.sourceUrl, 500, 'sourceUrl');
+
+  const offer = database.prepare(`
+    SELECT o.id, o.name, f.id AS funnel_id
+    FROM offers o
+    JOIN funnels f
+      ON f.organization_id = o.organization_id
+      AND f.offer_id = o.id
+      AND f.status = 'active'
+    WHERE o.organization_id = ? AND o.slug = ? AND o.status = 'active'
+  `).get(organization.id, offerSlug);
+  if (!offer) throw new AcquisitionNotFoundError('active offer or funnel not found');
+
+  const newStage = database.prepare(`
+    SELECT id FROM pipeline_stages
+    WHERE organization_id = ? AND code = 'new' AND is_active = 1
+  `).get(organization.id);
+  if (!newStage) throw new AcquisitionNotFoundError('new pipeline stage not found');
+
+  const timestamp = now.toISOString();
+  const score = { potential_fit: 45, qualified: 70, high_intent: 90 }[qualificationCategory];
+  const preferredChannel = ['email', 'whatsapp', 'phone'].includes(channel) ? channel : null;
+  const dueAt = followUpDate
+    ? new Date(`${followUpDate}T10:00:00+05:30`).toISOString()
+    : new Date(now.getTime() + 60 * 60 * 1000).toISOString();
+
+  database.exec('BEGIN IMMEDIATE;');
+  try {
+    const existingContact = findContact(
+      database,
+      organization.id,
+      email?.normalized ?? null,
+      phone?.normalized ?? null,
+    );
+    const contactId = existingContact?.id ?? randomUUID();
+    if (!existingContact) {
+      database.prepare(`
+        INSERT INTO contacts (
+          id, organization_id, full_name, email, email_normalized, phone,
+          phone_e164, company_name, role_title, preferred_channel, created_at,
+          updated_at, city
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        contactId,
+        organization.id,
+        fullName,
+        email?.original ?? null,
+        email?.normalized ?? null,
+        phone?.original ?? null,
+        phone?.normalized ?? null,
+        companyName,
+        roleTitle,
+        preferredChannel,
+        timestamp,
+        timestamp,
+        city,
+      );
+    }
+
+    const leadId = randomUUID();
+    const publicReference = createPublicReference();
+    database.prepare(`
+      INSERT INTO leads (
+        id, organization_id, contact_id, offer_id, funnel_id, current_stage_id,
+        score, qualification_status, qualification_reason, created_at, updated_at,
+        public_reference, qualification_category, qualification_reasons_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'qualified', ?, ?, ?, ?, ?, ?)
+    `).run(
+      leadId,
+      organization.id,
+      contactId,
+      offer.id,
+      offer.funnel_id,
+      newStage.id,
+      score,
+      requirement,
+      timestamp,
+      timestamp,
+      publicReference,
+      qualificationCategory,
+      JSON.stringify([{ code: 'manual_warm_intake', points: score, reason: `Added manually by ${actor} via ${channel}` }]),
+    );
+
+    const idempotencyKey = `manual-${leadId}`;
+    const answers = {
+      industry: companyName,
+      requirement,
+      buyingReadiness: 'actively-looking',
+      budgetBand: 'not-sure',
+      currentProcesses: [channel],
+      problems: ['manual-intake'],
+    };
+    const firstTouch = {
+      landingPage: sourceUrl,
+      utmSource: source,
+      utmMedium: channel,
+      firstSeenAt: timestamp,
+    };
+    database.prepare(`
+      INSERT INTO lead_capture_snapshots (
+        id, organization_id, lead_id, idempotency_key, form_version, landing_page,
+        referrer, utm_source, utm_medium, self_reported_source,
+        qualification_answers_json, captured_at, traffic_source_code,
+        first_touch_json, payload_hash, acquisition_channel_code, is_test
+      ) VALUES (?, ?, ?, ?, 'manual-crm-v1', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+    `).run(
+      randomUUID(),
+      organization.id,
+      leadId,
+      idempotencyKey,
+      sourceUrl,
+      sourceUrl,
+      source,
+      channel,
+      source,
+      JSON.stringify(answers),
+      timestamp,
+      source,
+      JSON.stringify(firstTouch),
+      payloadHash({ idempotencyKey, fullName, requirement }),
+      channel,
+    );
+
+    database.prepare(`
+      INSERT INTO lead_stage_history (
+        id, organization_id, lead_id, from_stage_id, to_stage_id, actor, reason,
+        occurred_at
+      ) VALUES (?, ?, ?, NULL, ?, ?, 'Manual warm lead added', ?)
+    `).run(randomUUID(), organization.id, leadId, newStage.id, actor, timestamp);
+
+    database.prepare(`
+      INSERT INTO activities (
+        id, organization_id, lead_id, activity_type, actor, details_json, occurred_at
+      ) VALUES (?, ?, ?, 'manual_lead_added', ?, ?, ?)
+    `).run(
+      randomUUID(),
+      organization.id,
+      leadId,
+      actor,
+      JSON.stringify({ offerSlug, source, channel, qualificationCategory }),
+      timestamp,
+    );
+
+    createFollowUp(database, organization.id, leadId, followUpReason, dueAt, timestamp);
+    database.exec('COMMIT;');
+    return { id: leadId, reference: publicReference, fullName, offerSlug };
   } catch (error) {
     database.exec('ROLLBACK;');
     throw error;

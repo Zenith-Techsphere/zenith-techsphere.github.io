@@ -25,7 +25,7 @@
       <a class="topbar-link" aria-current="page" href="/ops/">Ops</a>
       <a class="topbar-link" href="/crm/">Leads</a>
       <a class="topbar-link" href="/campaigns/">Campaigns</a>
-      <a class="topbar-link" href="/">Budget</a>
+      <a class="topbar-link" href="/budget/">Budget</a>
       <button class="topbar-link topbar-btn" data-logout type="button">Sign out</button>
     </nav>
   </header>
@@ -66,6 +66,33 @@
         <strong id="kpi-open-leads" class="metric-value">—</strong>
         <span class="metric-note"><a href="/crm/">View in Lead CRM →</a></span>
       </article>
+    </section>
+
+    <!-- Start of Day: Handover & Today's Queue -->
+    <section class="panel ops-section" aria-labelledby="today-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Start of Day Brief</p>
+          <h2 id="today-heading">Today's Queue &amp; Session Handover</h2>
+        </div>
+        <span id="focus-count" class="version">0 items due</span>
+      </div>
+
+      <div class="ops-today-grid">
+        <form id="handover-form" class="ops-handover-form" aria-labelledby="handover-label">
+          <label id="handover-label" for="handover-note">Pinned Handover / Top Priorities for Next Session</label>
+          <textarea id="handover-note" name="handoverNote" rows="3" maxlength="1000" placeholder="e.g. Waiting on Apple IDFC verification; follow up Virat DM + Lucknow Batch 1 calls today."></textarea>
+          <div class="ops-handover-footer">
+            <span id="handover-meta" class="ops-meta">Not saved yet</span>
+            <button id="handover-save-btn" type="submit">Save handover</button>
+          </div>
+        </form>
+
+        <div>
+          <div id="daily-focus-list" class="ops-focus-list"></div>
+          <div id="empty-focus" class="empty-state">Nothing overdue or due in the next few days.</div>
+        </div>
+      </div>
     </section>
 
     <!-- Active Experiments & Backlog -->

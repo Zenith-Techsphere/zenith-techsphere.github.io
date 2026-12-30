@@ -32,6 +32,10 @@ const elements = {
   revenueSection: document.querySelector('#revenue-section'),
   revenueForm: document.querySelector('#revenue-form'),
   revenueList: document.querySelector('#revenue-list'),
+  manualLeadPanel: document.querySelector('#manual-lead-panel'),
+  manualLeadForm: document.querySelector('#manual-lead-form'),
+  manualLeadOffer: document.querySelector('#ml-offer'),
+  manualLeadSubmit: document.querySelector('#manual-lead-submit'),
 };
 
 let options;
@@ -297,6 +301,43 @@ elements.revenueForm.addEventListener('submit', async (event) => {
   } catch (error) { showStatus(error.message, 'error'); }
 });
 
+elements.manualLeadForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  elements.manualLeadSubmit.disabled = true;
+  const data = new FormData(elements.manualLeadForm);
+  try {
+    const created = await request(`${API_BASE}/leads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: data.get('fullName'),
+        companyName: data.get('companyName'),
+        roleTitle: data.get('roleTitle'),
+        offerSlug: data.get('offerSlug'),
+        source: data.get('source'),
+        channel: data.get('channel'),
+        qualificationCategory: data.get('qualificationCategory'),
+        followUpDate: data.get('followUpDate') || null,
+        phone: data.get('phone'),
+        email: data.get('email'),
+        city: data.get('city'),
+        sourceUrl: data.get('sourceUrl'),
+        requirement: data.get('requirement'),
+      }),
+    });
+    elements.manualLeadForm.reset();
+    elements.manualLeadForm.elements.followUpDate.value = new Date().toISOString().slice(0, 10);
+    elements.manualLeadPanel.open = false;
+    await loadLeads();
+    await selectLead(created.id);
+    showStatus(`Added ${created.fullName} (${created.reference}) to Lead CRM.`, 'success');
+  } catch (error) {
+    showStatus(error.message, 'error');
+  } finally {
+    elements.manualLeadSubmit.disabled = false;
+  }
+});
+
 for (const select of Object.values(elements.filters)) select.addEventListener('change', loadLeads);
 elements.clearFilters.addEventListener('click', () => {
   Object.values(elements.filters).forEach((select) => { select.value = ''; });
@@ -310,7 +351,9 @@ async function load() {
     fillSelect(elements.filters.qualification, options.qualifications);
     fillSelect(elements.filters.source, options.sources);
     fillSelect(elements.filters.offer, options.offers);
+    fillSelect(elements.manualLeadOffer, options.offers);
     fillSelect(elements.stageSelect, options.stages);
+    elements.manualLeadForm.elements.followUpDate.value = new Date().toISOString().slice(0, 10);
     await loadLeads();
   } catch (error) {
     showStatus(error.message, 'error');

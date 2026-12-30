@@ -80,3 +80,25 @@ dd { margin:0; color:var(--ink); overflow-wrap:anywhere; }
 [hidden] { display:none !important; }
 @media(max-width:1050px){.crm-layout{grid-template-columns:1fr}.detail-panel{position:static;max-height:none}.filters{grid-template-columns:1fr 1fr auto}}
 @media(max-width:680px){.topbar{padding:1rem;align-items:flex-start}nav{flex-wrap:wrap;justify-content:flex-end}.page-heading{align-items:flex-start;flex-direction:column}.zero-spend{width:100%}.filters{grid-template-columns:1fr 1fr}.filters button{grid-column:1/-1}.stage-form{grid-template-columns:1fr}main{padding-top:2rem}}
+
+.manual-lead-panel {
+  margin-top: 0.9rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border);
+  background: white;
+}
+.manual-lead-panel summary {
+  cursor: pointer;
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+.manual-lead-form {
+  margin-top: 0.95rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.75rem 0.9rem;
+}
+.manual-lead-form .full-span {
+  grid-column: 1 / -1;
+}
