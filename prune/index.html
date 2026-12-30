@@ -26,9 +26,12 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Prune",
+  "softwareVersion": "1.1.2",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "macOS 14+",
   "url": "https://zenith-techsphere.com/prune/",
+  "downloadUrl": "https://zenith-techsphere.com/prune/downloads/Prune-1.1.2.zip",
+  "fileSize": "1500090 bytes",
   "publisher": {
     "@type": "Organization",
     "name": "Zenith Techsphere Private Limited",
@@ -40,7 +43,7 @@
       "name": "Prune Free",
       "price": "0",
       "priceCurrency": "USD",
-      "url": "https://zenithdev47.gumroad.com/l/prune-free"
+      "url": "https://zenith-techsphere.com/prune/downloads/Prune-1.1.2.zip"
     },
     {
       "@type": "Offer",
@@ -53,7 +56,8 @@
 }
 </script>
 <link rel="stylesheet" href="/styles.css?v=4">
-<link rel="stylesheet" href="/axiom/axiom.css?v=2">
+<link rel="stylesheet" href="/axiom/axiom.css?v=3">
+<script src="/scripts/copy-code.js" defer></script>
 </head>
 <body class="axiom-page">
 <a href="#main" class="skip-link">Skip to content</a>
@@ -64,8 +68,9 @@
     <a href="/#products">Products</a>
     <a href="/prune/" aria-current="page">Prune</a>
     <a href="/axiom/">Axiom Research</a>
+    <a href="#pricing">Pricing</a>
     <a href="/#about">About</a>
-    <a href="https://zenithdev47.gumroad.com/l/prune?utm_source=zenith_site&amp;utm_medium=prune_nav&amp;utm_campaign=prune" target="_blank" rel="noopener" class="nav-cta">Get Prune Pro ($9)</a>
+    <a href="/prune/downloads/Prune-1.1.2.zip" download="Prune-1.1.2.zip" class="nav-cta">Download Free</a>
   </div>
 </nav>
 
@@ -90,11 +95,22 @@
       </ul>
 
       <div class="hero-actions">
-        <a href="https://zenithdev47.gumroad.com/l/prune-free?utm_source=zenith_site&amp;utm_medium=prune_hero&amp;utm_campaign=prune_free" target="_blank" rel="noopener" class="btn-primary">Download Prune Free</a>
-        <a href="https://zenithdev47.gumroad.com/l/prune?utm_source=zenith_site&amp;utm_medium=prune_hero&amp;utm_campaign=prune_pro" target="_blank" rel="noopener" class="btn-secondary">Buy Prune Pro — $9 Once</a>
+        <a href="/prune/downloads/Prune-1.1.2.zip" download="Prune-1.1.2.zip" class="btn-primary">Download Prune Free (.zip)</a>
+        <a href="#pricing" class="btn-secondary">Compare Free vs. Pro</a>
       </div>
 
-      <p class="axiom-lede-note">Or install via Homebrew: <code>brew tap zenith-techsphere/prune &amp;&amp; brew install --cask prune</code>. Scanning and manual cleanup are <strong>free forever</strong>. Prune Pro ($9 one-time, with regional pricing in India and a 30-day money-back guarantee) adds automatic background cache cleaning, scheduled sweeps, and storage growth forecasting.</p>
+      <p class="axiom-lede-note">No account, email, or checkout required—just unzip and run, or install via Homebrew below. Scanning and manual Move-to-Trash cleanup are <strong>free forever</strong>. If it turns out to be useful, you can unlock optional Pro automation ($9 once, 30-day refund) from <strong>Settings → Upgrade</strong>.</p>
+
+      <div class="copyable" style="margin-top: 1rem; max-width: 680px;">
+        <span class="copy">
+          <button type="button" class="copy-button" command="--copy" commandfor="prune-brew-cmd" aria-label="Copy Homebrew install command">
+            <span class="copy-label-default">Copy</span>
+            <span class="copy-label-copied">Copied</span>
+          </button>
+          <span class="tip" role="status"></span>
+        </span>
+        <pre class="axiom-code" id="prune-brew-cmd" role="region" aria-label="Homebrew install command" tabindex="0"><code>brew tap zenith-techsphere/prune &amp;&amp; brew install --cask prune</code></pre>
+      </div>
 
       <figure class="prune-showcase">
         <img class="prune-screenshot" src="/prune/prune-scan.png" width="2860" height="1800" fetchpriority="high" alt="Prune macOS overview showing 31.21 GB of reclaimable developer build space across Build Caches, node_modules, Xcode Artifacts, Homebrew, and Logs &amp; Crashes, with a storage forecast">
@@ -143,14 +159,20 @@
       <div class="axiom-detail-grid axiom-detail-grid-2">
         <article class="axiom-detail-card">
           <h3>Prune Free — $0 forever</h3>
-          <p class="axiom-detail-card-copy">Full developer disk scanner, exact size breakdown across build caches and abandoned projects, and manual Move-to-Trash cleanup. Zero telemetry, Apple signed &amp; notarized.</p>
-          <a href="https://zenithdev47.gumroad.com/l/prune-free?utm_source=zenith_site&amp;utm_medium=pricing_free&amp;utm_campaign=prune" target="_blank" rel="noopener" class="btn-secondary">Get Prune Free</a>
+          <p class="axiom-detail-card-copy">Full developer disk scanner, exact size breakdown across build caches and abandoned projects, and manual Move-to-Trash cleanup. Direct download with zero signup, zero telemetry, Apple signed &amp; notarized.</p>
+          <a href="/prune/downloads/Prune-1.1.2.zip" download="Prune-1.1.2.zip" class="btn-secondary">Download Prune Free (.zip)</a>
         </article>
         <article class="axiom-detail-card axiom-detail-card-featured">
           <h3>Prune Pro — $9 one-time</h3>
-          <p class="axiom-detail-card-copy">Everything in Free, plus automatic background cleaning of regenerable caches, scheduled sweeps, and storage growth forecasting. Paste your Gumroad receipt key into <strong>Settings → Upgrade</strong> inside Prune. 30-day no-questions refund.</p>
-          <a href="https://zenithdev47.gumroad.com/l/prune?utm_source=zenith_site&amp;utm_medium=pricing_pro&amp;utm_campaign=prune" target="_blank" rel="noopener" class="btn-primary">Buy Prune Pro ($9)</a>
+          <p class="axiom-detail-card-copy">Try Free first. When you want automatic background cleaning of regenerable caches, scheduled sweeps, and storage forecasting, unlock Pro once via Gumroad and paste your key into <strong>Settings → Upgrade</strong>. 30-day no-questions refund.</p>
+          <a href="https://zenithdev47.gumroad.com/l/prune?utm_source=zenith_site&amp;utm_medium=pricing_pro&amp;utm_campaign=prune" target="_blank" rel="noopener" class="btn-primary">Unlock Prune Pro ($9)</a>
         </article>
+      </div>
+
+      <div class="axiom-cite-block" id="integrity">
+        <h3>Direct download details &amp; checksum</h3>
+        <p class="axiom-fineprint"><code>Prune-1.1.2.zip</code> · macOS 14+ Universal · 1.4 MB (1,500,090 bytes) · Apple Developer-ID signed &amp; notarized</p>
+        <pre class="axiom-code" tabindex="0"><code>SHA-256: 1f8d853d94b88d4aacdde06f3b1ec56eaeee6afd3c8854d3fb078af32da2df81</code></pre>
       </div>
     </div>
   </section>

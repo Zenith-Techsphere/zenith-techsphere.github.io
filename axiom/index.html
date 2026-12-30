@@ -68,7 +68,8 @@
 }
 </script>
 <link rel="stylesheet" href="/styles.css?v=4">
-<link rel="stylesheet" href="axiom.css?v=2">
+<link rel="stylesheet" href="axiom.css?v=3">
+<script src="/scripts/copy-code.js" defer></script>
 </head>
 <body class="axiom-page">
 
@@ -109,10 +110,10 @@
       <div class="hero-actions">
         <a href="/axiom/downloads/axiom-research.dmg" download="axiom-research.dmg" class="btn-primary">Download for macOS (.dmg)</a>
         <a href="/axiom/downloads/axiom-research.exe" download="axiom-research.exe" class="btn-secondary" aria-describedby="download-notice">Download for Windows (.exe)</a>
-        <a href="#licensing" class="btn-secondary">Buy Licence ($29)</a>
+        <a href="#preview" class="btn-secondary">Preview Output &amp; R Script</a>
       </div>
 
-      <p class="axiom-lede-note" id="download-notice">No sign-up or access request needed. The macOS <code>.dmg</code> is signed and notarized by Apple; the Windows <code>.exe</code> is currently an <strong>unsigned evaluation version</strong>, so Windows may show a security prompt.</p>
+      <p class="axiom-lede-note" id="download-notice">No sign-up or access request needed. Your survey data stays 100% on your machine. The macOS <code>.dmg</code> is signed and notarized by Apple; the Windows <code>.exe</code> is currently an <strong>unsigned evaluation build</strong>—if your university laptop restricts unsigned installers, you can <a href="#preview">inspect the sample output &amp; R replication script below</a> before installing.</p>
 
       <figure class="prune-showcase">
         <img class="prune-screenshot" src="/axiom/axiom-canvas.png" width="1916" height="1020" fetchpriority="high" alt="Axiom Research Model builder workspace showing a 4-construct PLS-SEM structural model (Trust, Service quality, Satisfaction, Loyalty) with indicator assignment and paths H1–H3">
@@ -125,6 +126,7 @@
     <div class="container axiom-toc">
       <a href="#download">Download</a>
       <a href="#workflow">Features</a>
+      <a href="#preview">Sample output</a>
       <a href="#validation">Validation</a>
       <a href="#evaluation">Your trial</a>
       <a href="#licensing">Licensing</a>
@@ -205,6 +207,74 @@
     </div>
   </section>
 
+  <section class="axiom-section axiom-section-alt" id="preview" aria-labelledby="preview-title">
+    <div class="container">
+      <div class="eyebrow">Taste before you install</div>
+      <h2 class="section-title" id="preview-title">Inspect real model results &amp; R replication output first</h2>
+      <p class="section-body">Before downloading anything, inspect what Axiom produces on the built-in <strong>Customer Experience &amp; Loyalty</strong> sample (shown in the screenshots above)—including the executable <code>cSEM</code> / <code>lavaan</code> R script exported directly from the app.</p>
+
+      <div class="axiom-preview-panel">
+        <h3>Sample PLS-SEM summary &amp; verification benchmark</h3>
+        <p class="axiom-fineprint">Numbers below come directly from the Customer Experience &amp; Loyalty sample view above and Axiom’s automated <code>v0.4.1</code> parity suite.</p>
+
+        <div class="axiom-metric-strip">
+          <div class="axiom-metric-card">
+            <span class="axiom-metric-label">Explanatory Power (R²)</span>
+            <strong class="axiom-metric-value">0.583 · 0.350</strong>
+            <span class="axiom-metric-note">Satisfaction (0.583) &amp; Loyalty (0.350)</span>
+          </div>
+          <div class="axiom-metric-card">
+            <span class="axiom-metric-label">Out-of-Sample (Q²predict)</span>
+            <strong class="axiom-metric-value">0.573 · 0.341</strong>
+            <span class="axiom-metric-note">Satisfaction (0.573) &amp; Loyalty (0.341)</span>
+          </div>
+          <div class="axiom-metric-card">
+            <span class="axiom-metric-label">R / Python Parity Delta</span>
+            <strong class="axiom-metric-value">&le; 0.021961</strong>
+            <span class="axiom-metric-note">15 PLS-SEM metrics vs. <code>plspm-python 0.5.7</code></span>
+          </div>
+        </div>
+
+        <h3>Sample exported R script (<code>cSEM</code> &amp; <code>lavaan</code>)</h3>
+        <p class="axiom-fineprint" style="margin-bottom: 0.75rem;">Every Axiom project exports a self-contained R script like this alongside a SHA-manifested reproducibility archive so advisors and reviewers can verify results independently:</p>
+
+        <div class="copyable">
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="axiom-r-sample" aria-label="Copy sample R replication script">
+              <span class="copy-label-default">Copy</span>
+              <span class="copy-label-copied">Copied</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <pre class="axiom-code" id="axiom-r-sample" role="region" aria-label="Sample R replication script exported by Axiom Research" tabindex="0"><code># Axiom Research - Reproducible R Script
+# Project: Customer experience and loyalty
+library(cSEM)
+library(lavaan)
+
+model_syntax &lt;- '
+# Measurement Model
+Trust =~ tr_1 + tr_2 + tr_3
+ServiceQuality =~ sq_1 + sq_2 + sq_3
+Satisfaction =~ sat_1 + sat_2 + sat_3
+Loyalty =~ loy_1 + loy_2 + loy_3
+
+# Structural Model
+Satisfaction ~ Trust + ServiceQuality
+Loyalty ~ Satisfaction
+'
+
+data &lt;- read.csv("data.csv")
+csem_res &lt;- csem(.data = data, .model = model_syntax, .resample_method = "bootstrap", .R = 500)
+summary(csem_res)
+assess(csem_res)
+
+lavaan_res &lt;- sem(model = model_syntax, data = data, std.lv = TRUE)
+summary(lavaan_res, fit.measures = TRUE, standardized = TRUE)</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="axiom-section" id="validation" aria-labelledby="validation-title">
     <div class="container">
       <div class="eyebrow">Methodological validation</div>
@@ -246,8 +316,8 @@
           <p>After the trial, you can still open your projects, view results, and export your work. Editing and new analyses require a licence. See <a href="#licensing">licensing options</a> below.</p>
         </article>
         <article class="axiom-detail-card">
-          <h3>Help when you need it</h3>
-          <p>Have a question about getting started, licensing, or using Axiom with your team? Email <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20support">info@zenith-techsphere.com</a> for support.</p>
+          <h3>Need a hand setting up?</h3>
+          <p>Using Axiom for a thesis, paper, or SEM course? Email <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Research%20Guided%20Evaluation">info@zenith-techsphere.com</a> and tell us what you’re working on—we’re happy to help you check your setup or replication script.</p>
         </article>
       </div>
     </div>

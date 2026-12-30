@@ -27,7 +27,9 @@ ROOT_FILES = (
     "privacy/index.html",
     "prune/index.html",
     "prune/prune-scan.png",
+    "prune/downloads/Prune-1.1.2.zip",
     "refund/index.html",
+    "scripts/copy-code.js",
     "terms/index.html",
 )
 AXIOM_FILES = (

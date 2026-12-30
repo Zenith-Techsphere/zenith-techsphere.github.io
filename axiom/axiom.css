@@ -582,3 +582,188 @@
     justify-content: center;
   }
 }
+
+/* Copyable code & zero-install preview blocks */
+.copyable {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.copyable pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.copyable .copy {
+  position: relative;
+  flex: none;
+  order: 1;
+}
+
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-inline-size: 40px;
+  min-block-size: 32px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.copy-button:hover {
+  border-color: var(--navy);
+}
+
+.copy-button:focus-visible {
+  outline: 2px solid var(--blue-mid);
+  outline-offset: 2px;
+}
+
+.copy-button .copy-label-copied {
+  display: none;
+}
+
+.copy-button[data-copied] {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.copy-button[data-copied] .copy-label-default {
+  display: none;
+}
+
+.copy-button[data-copied] .copy-label-copied {
+  display: inline;
+}
+
+.copy-button[data-failed] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.copy .tip {
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline-end: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.copy-button[data-copied] + .tip,
+.copy-button[data-failed] + .tip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .copyable {
+    display: block;
+    position: relative;
+  }
+
+  .copyable pre {
+    padding-inline-end: 4.75rem;
+  }
+
+  .copyable .copy {
+    position: absolute;
+    inset-block-start: 0.55rem;
+    inset-inline-end: 0.55rem;
+  }
+
+  .copyable .copy-button {
+    opacity: 0.85;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .copyable:hover .copy-button,
+  .copyable:focus-within .copy-button,
+  .copyable .copy-button:focus-visible,
+  .copyable .copy-button[data-copied],
+  .copyable .copy-button[data-failed] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy .tip,
+  .copyable .copy-button {
+    transition: none;
+  }
+}
+
+.axiom-preview-panel {
+  margin-top: 2rem;
+  border: 1px solid var(--border);
+  background: var(--white);
+  padding: 1.5rem;
+}
+
+.axiom-preview-panel h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+
+.axiom-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0 1.4rem;
+}
+
+.axiom-metric-card {
+  border: 1px solid var(--border);
+  background: var(--off-white);
+  padding: 0.95rem 1rem;
+}
+
+.axiom-metric-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 0.35rem;
+}
+
+.axiom-metric-value {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--navy);
+}
+
+.axiom-metric-note {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 300;
+  color: var(--text-mid);
+}
+
+@media (max-width: 768px) {
+  .axiom-metric-strip {
+    grid-template-columns: 1fr;
+  }
+}
