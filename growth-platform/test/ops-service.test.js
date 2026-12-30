@@ -148,11 +148,13 @@ describe('Zenith Ops module', () => {
       method: 'PATCH',
       url: '/api/v1/organizations/zenith-techsphere/ops/compliance/ops_comp_apple_bank',
       headers: { cookie, 'x-csrf-token': csrf },
-      body: { status: 'done' },
+      body: { status: 'done', owner: 'Ayushya' },
     });
     assert.equal(accepted.statusCode, 200);
     const updated = JSON.parse(accepted.payload);
     assert.equal(updated.summary.blockedComplianceCount, 3);
+    const bankItem = updated.complianceItems.find((item) => item.id === 'ops_comp_apple_bank');
+    assert.equal(bankItem.owner, 'Ayushya');
     db.close();
   });
 });

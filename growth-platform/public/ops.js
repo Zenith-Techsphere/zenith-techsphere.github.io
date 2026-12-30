@@ -149,7 +149,33 @@ function renderCompliance(items) {
     tdTitle.append(strong, sub);
 
     const tdOwner = document.createElement('td');
-    tdOwner.textContent = item.owner;
+    const ownerSelect = document.createElement('select');
+    ownerSelect.setAttribute('aria-label', `Owner for ${item.title}`);
+    const ownerOptions = ['Ayushya', 'Arpan', 'Nainshee'];
+    if (!ownerOptions.includes(item.owner)) ownerOptions.unshift(item.owner);
+    for (const person of ownerOptions) {
+      const opt = document.createElement('option');
+      opt.value = person;
+      opt.textContent = person;
+      if (person === item.owner) opt.selected = true;
+      ownerSelect.append(opt);
+    }
+    ownerSelect.addEventListener('change', async () => {
+      ownerSelect.disabled = true;
+      try {
+        const next = await apiJson(`${opsEndpoint}/compliance/${encodeURIComponent(item.id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ owner: ownerSelect.value }),
+        });
+        renderAll(next);
+        setStatus(`Updated "${item.title}" owner → ${ownerSelect.value}.`, 'success');
+      } catch (err) {
+        setStatus(err.message, 'error');
+      } finally {
+        ownerSelect.disabled = false;
+      }
+    });
+    tdOwner.append(ownerSelect);
 
     const tdDue = document.createElement('td');
     tdDue.textContent = item.dueDate ?? '—';
