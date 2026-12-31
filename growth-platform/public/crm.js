@@ -265,6 +265,9 @@ function renderDetail(lead) {
 
 async function selectLead(leadId) {
   selectedLeadId = leadId;
+  const url = new URL(window.location.href);
+  url.searchParams.set('lead', leadId);
+  window.history.replaceState({}, '', url);
   document.querySelectorAll('tr[data-lead-id]').forEach((row) => {
     row.setAttribute('aria-selected', String(row.dataset.leadId === leadId));
   });
@@ -367,7 +370,20 @@ async function load() {
     fillSelect(elements.manualLeadOffer, options.offers);
     fillSelect(elements.stageSelect, options.stages);
     elements.manualLeadForm.elements.followUpDate.value = localDateString();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('stage')) elements.filters.stage.value = params.get('stage');
+    if (params.get('source')) elements.filters.source.value = params.get('source');
+    if (params.get('offer')) {
+      elements.filters.offer.value = params.get('offer');
+      elements.manualLeadOffer.value = params.get('offer');
+    }
+
     await loadLeads();
+    const requestedLeadId = params.get('lead');
+    if (requestedLeadId) {
+      await selectLead(requestedLeadId);
+    }
   } catch (error) {
     showStatus(error.message, 'error');
   }

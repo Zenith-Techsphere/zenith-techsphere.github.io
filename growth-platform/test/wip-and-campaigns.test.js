@@ -375,6 +375,65 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
       },
     });
     assert.equal(pharmaLeadRes.statusCode, 201);
+
+    const topbarCss = await dispatch(server, { url: '/topbar.css', headers: { cookie } });
+    assert.equal(topbarCss.statusCode, 200);
+    assert.match(topbarCss.headers['content-type'], /text\/css/);
+
+    const pharmaCampaignId = 'campaign_up_pharmacy_lucknow';
+    const prospectRes = await dispatch(server, {
+      method: 'POST',
+      url: `/api/v1/organizations/zenith-techsphere/campaigns/${pharmaCampaignId}/outreach`,
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        prospectBusiness: 'Gomti Medicals (Lucknow)',
+        relevanceReason: '4.8-star retail chemist with no Google Maps website.',
+        source: 'Google Maps Lucknow',
+        outreachMessage: 'Preview: https://zenith-techsphere.com/pharma/?s=gomti-medicals | Pay: https://rzp.io/rzp/1Bpx06iL',
+        nextStep: 'WhatsApp 093367 12613 with /pharma/?s=gomti-medicals',
+        nextFollowUpAt: `${todayDate}T10:30:00+05:30`,
+      },
+    });
+    assert.equal(prospectRes.statusCode, 201);
+    const prospect = JSON.parse(prospectRes.payload);
+
+    const promoteRes = await dispatch(server, {
+      method: 'POST',
+      url: `/api/v1/organizations/zenith-techsphere/campaigns/${pharmaCampaignId}/outreach/${prospect.id}/lead`,
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {},
+    });
+    assert.equal(promoteRes.statusCode, 201);
+    const promoted = JSON.parse(promoteRes.payload);
+    assert.equal(promoted.alreadyLinked, false);
+    assert.equal(promoted.lead.fullName, 'Gomti Medicals');
+
+    const promoteRepeat = await dispatch(server, {
+      method: 'POST',
+      url: `/api/v1/organizations/zenith-techsphere/campaigns/${pharmaCampaignId}/outreach/${prospect.id}/lead`,
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {},
+    });
+    assert.equal(promoteRepeat.statusCode, 200);
+    assert.equal(JSON.parse(promoteRepeat.payload).alreadyLinked, true);
+
+    const campaignDetailAfterPromote = JSON.parse((await dispatch(server, {
+      url: `/api/v1/organizations/zenith-techsphere/campaigns/${pharmaCampaignId}`,
+      headers: { cookie },
+    })).payload);
+    const linkedOutreach = campaignDetailAfterPromote.outreach.find((item) => item.id === prospect.id);
+    assert.equal(linkedOutreach.lead_id, promoted.leadId);
+    assert.equal(linkedOutreach.lead_reference, promoted.lead.reference);
+
+    const opsDeepLink = JSON.parse((await dispatch(server, {
+      url: '/api/v1/organizations/zenith-techsphere/ops',
+      headers: { cookie },
+    })).payload);
+    assert.ok(opsDeepLink.dailyFocus.some((item) => item.linkHref === `/crm/?lead=${encodeURIComponent(promoted.leadId)}`));
+    const slot2Exp = opsDeepLink.experiments.find((exp) => exp.code === 'exp-007');
+    assert.equal(slot2Exp?.offerSlug, 'up-pharmacy-compliance');
+    assert.equal(slot2Exp?.campaignId, pharmaCampaignId);
+
     database.close();
   });
 });

@@ -232,6 +232,23 @@ function renderExperiments(experiments) {
 
     controls.append(select, noteInput, saveBtn);
     card.append(head, hyp, metric, controls);
+    if (exp.campaignId || exp.offerSlug) {
+      const links = document.createElement('div');
+      links.className = 'ops-card-links';
+      if (exp.campaignId) {
+        const campaignLink = document.createElement('a');
+        campaignLink.href = `/campaigns/?campaign=${encodeURIComponent(exp.campaignId)}`;
+        campaignLink.textContent = 'Open Campaign →';
+        links.append(campaignLink);
+      }
+      if (exp.offerSlug) {
+        const crmLink = document.createElement('a');
+        crmLink.href = `/crm/?offer=${encodeURIComponent(exp.offerSlug)}`;
+        crmLink.textContent = 'Open CRM Leads →';
+        links.append(crmLink);
+      }
+      card.append(links);
+    }
     el.experimentsList.append(card);
   }
 }

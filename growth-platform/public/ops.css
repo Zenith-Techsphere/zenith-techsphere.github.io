@@ -482,3 +482,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+.ops-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ops-card-links a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.ops-card-links a:hover {
+  text-decoration: underline;
+}

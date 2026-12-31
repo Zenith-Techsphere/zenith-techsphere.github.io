@@ -425,8 +425,11 @@ export function getCampaignDetail(database, organizationSlug, campaignId, now = 
     WHERE organization_id = ? AND campaign_id = ? ORDER BY occurred_at DESC
   `).all(...params).map((item) => ({ ...item }));
   const outreach = database.prepare(`
-    SELECT * FROM outreach_prospects
-    WHERE organization_id = ? AND campaign_id = ? ORDER BY updated_at DESC
+    SELECT op.*, l.public_reference AS lead_reference, ps.name AS lead_stage_name
+    FROM outreach_prospects op
+    LEFT JOIN leads l ON l.id = op.lead_id AND l.organization_id = op.organization_id
+    LEFT JOIN pipeline_stages ps ON ps.id = l.current_stage_id AND ps.organization_id = op.organization_id
+    WHERE op.organization_id = ? AND op.campaign_id = ? ORDER BY op.updated_at DESC
   `).all(...params).map((item) => ({ ...item }));
   const schedule = database.prepare(`
     SELECT s.*, a.title AS asset_title FROM campaign_operating_schedule s
@@ -857,4 +860,132 @@ export function deriveAcquisitionChannel(attribution) {
   if (['linkedin', 'facebook', 'instagram', 'whatsapp'].includes(source)) return 'organic_social';
   if (source.includes('referral') || source.includes('partner')) return 'referral';
   return null;
+}
+
+function extractPhoneFromText(text) {
+  const match = String(text ?? '').match(/(?:\+91[\s-]?)?0?\d(?:[\s-]?\d){9,10}/);
+  if (!match) return null;
+  let compact = match[0].replace(/[\s-]/g, '');
+  if (compact.startsWith('0') && compact.length === 11) {
+    compact = `+91${compact.slice(1)}`;
+  } else if (!compact.startsWith('+') && compact.length === 10) {
+    compact = `+91${compact}`;
+  }
+  return /^\+[1-9]\d{7,14}$/.test(compact) ? compact : null;
+}
+
+function extractFirstHttpsUrl(text) {
+  const match = String(text ?? '').match(/https:\/\/[^\s<>()]+/);
+  return match ? match[0].replace(/[.,;:!?)]+$/, '') : null;
+}
+
+function formatDateInTimeZone(isoString, timeZone = 'Asia/Kolkata') {
+  const date = isoString ? new Date(isoString) : new Date();
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+export function buildOutreachLeadPayload(
+  database,
+  organizationSlug,
+  campaignId,
+  prospectId,
+  overrides = {},
+) {
+  const campaign = getCampaign(database, organizationSlug, campaignId);
+  const prospect = database.prepare(`
+    SELECT * FROM outreach_prospects
+    WHERE organization_id = ? AND campaign_id = ? AND id = ?
+  `).get(campaign.organization_id, campaign.id, prospectId);
+  if (!prospect) throw new CampaignNotFoundError('outreach prospect not found');
+
+  if (prospect.lead_id) {
+    const existing = database.prepare(`
+      SELECT id FROM leads WHERE organization_id = ? AND id = ?
+    `).get(campaign.organization_id, prospect.lead_id);
+    if (existing) {
+      return { alreadyLinked: true, leadId: existing.id };
+    }
+  }
+
+  const offer = database.prepare(`
+    SELECT o.slug
+    FROM offers o
+    WHERE o.organization_id = ? AND o.id = ?
+  `).get(campaign.organization_id, campaign.offer_id);
+  const org = database.prepare(`
+    SELECT timezone FROM organizations WHERE id = ?
+  `).get(campaign.organization_id);
+
+  const combinedText = `${prospect.next_step ?? ''} ${prospect.outreach_message ?? ''} ${prospect.notes ?? ''}`;
+  const locationMatch = prospect.prospect_business.match(/^(.*?)\s*\(([^()]{2,60})\)\s*$/);
+  const businessName = locationMatch ? locationMatch[1].trim() : prospect.prospect_business;
+  const inferredCity = locationMatch ? locationMatch[2].trim() : null;
+
+  const sourceHint = `${prospect.source} ${campaign.utm_source}`.toLowerCase();
+  let source = 'organic';
+  if (sourceHint.includes('linkedin')) source = 'linkedin';
+  else if (sourceHint.includes('referral')) source = 'referral';
+  else if (sourceHint.includes('direct')) source = 'direct';
+
+  const textLower = combinedText.toLowerCase();
+  let channel = 'whatsapp';
+  if (textLower.includes('linkedin')) channel = 'linkedin_dm';
+  else if (textLower.includes('whatsapp') || textLower.includes('wa.me')) channel = 'whatsapp';
+  else if (textLower.includes('call') || textLower.includes('phone')) channel = 'phone';
+  else if (textLower.includes('walk')) channel = 'walk_in';
+  else if (textLower.includes('email')) channel = 'email';
+
+  const qualificationCategory = prospect.status === 'qualified'
+    ? 'high_intent'
+    : (['responded', 'contacted'].includes(prospect.status) ? 'qualified' : 'potential_fit');
+
+  const requirementParts = [prospect.relevance_reason];
+  if (prospect.next_step) requirementParts.push(`Next: ${prospect.next_step}`);
+  if (prospect.outreach_message) requirementParts.push(`Message: ${prospect.outreach_message}`);
+
+  return {
+    alreadyLinked: false,
+    campaign,
+    prospect,
+    input: {
+      fullName: overrides.fullName ?? businessName,
+      companyName: overrides.companyName ?? businessName,
+      roleTitle: overrides.roleTitle ?? 'Owner / Decision Maker',
+      offerSlug: overrides.offerSlug ?? offer?.slug,
+      source: overrides.source ?? source,
+      channel: overrides.channel ?? channel,
+      qualificationCategory: overrides.qualificationCategory ?? qualificationCategory,
+      followUpDate: overrides.followUpDate
+        ?? formatDateInTimeZone(prospect.next_follow_up_at, org?.timezone || 'Asia/Kolkata'),
+      followUpReason: `outreach_${prospect.status}`,
+      phone: overrides.phone ?? extractPhoneFromText(combinedText),
+      email: overrides.email ?? null,
+      city: overrides.city ?? inferredCity,
+      sourceUrl: overrides.sourceUrl ?? extractFirstHttpsUrl(combinedText),
+      requirement: overrides.requirement ?? requirementParts.join(' · ').slice(0, 1000),
+    },
+  };
+}
+
+export function linkOutreachProspectLead(
+  database,
+  organizationSlug,
+  campaignId,
+  prospectId,
+  leadId,
+  now = new Date(),
+) {
+  const campaign = getCampaign(database, organizationSlug, campaignId);
+  const timestamp = now.toISOString();
+  database.prepare(`
+    UPDATE outreach_prospects
+    SET lead_id = ?, updated_at = ?
+    WHERE organization_id = ? AND campaign_id = ? AND id = ?
+  `).run(leadId, timestamp, campaign.organization_id, campaign.id, prospectId);
 }

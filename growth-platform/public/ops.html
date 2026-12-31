@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/ops.css">
+  <link rel="stylesheet" href="/topbar.css">
   <script src="/auth-client.js" defer></script>
   <script src="/ops.js" defer></script>
 </head>
@@ -16,20 +17,19 @@
   <a class="skip-link" href="#main">Skip to ops overview</a>
 
   <header class="topbar">
-    <div class="brand" aria-label="Zenith Techsphere Control">
-      <span class="brand-mark" aria-hidden="true"><svg class="brand-logo" viewBox="-30 -30 360 310" width="22" height="19" fill="currentColor"><path d="M64.3,132.1l78.8,136.5c1.2,2.2-0.3,5-2.9,5H83.6c-3.2,0-6.1-1.7-7.8-4.5L9.4,154c-1.6-2.7-1.6-6.2,0-8.9L26.8,115h0.1l21.5-37.2h-0.1l15.9-27.5c13.1-22.6,45.5-24,59.8-2.2c0.3,0.5,0.6,0.9,0.9,1.4l85.5,148c0.1,0.1,0.2,0.2,0.2,0.3c10.2,17.4,35.3,17.1,45.4-0.3l7.7-13.3c-11.6-0.6-22.1-6.9-27.9-17.1L157,30.5c-1.2-2.2,0.3-5,2.9-5h56.5c3.2,0,6.1,1.7,7.8,4.5l66.4,115c1.6,2.7,1.6,6.2,0,8.9l-7.7,13.3L243.8,235l-8.4,14.5c-13.1,22.6-45.7,23.6-59.5,1.4c-0.2-0.4-0.6-0.9-0.8-1.3l-85.5-148c-0.1-0.1-0.2-0.2-0.2-0.3c-10.2-17.3-35.3-17-45.3,0.3L36.3,115C48,115.6,58.5,122,64.3,132.1z" transform="translate(0, -25)"/></svg></span>
-      <div>
-        <strong>Zenith Ops</strong>
-        <span>Single-place company control</span>
-      </div>
+    <div class="topbar-inner">
+      <a class="brand" href="/ops/" aria-label="Zenith Growth Platform">
+        <span class="brand-mark" aria-hidden="true"><svg class="brand-logo" viewBox="-30 -30 360 310" width="22" height="19" fill="currentColor"><path d="M64.3,132.1l78.8,136.5c1.2,2.2-0.3,5-2.9,5H83.6c-3.2,0-6.1-1.7-7.8-4.5L9.4,154c-1.6-2.7-1.6-6.2,0-8.9L26.8,115h0.1l21.5-37.2h-0.1l15.9-27.5c13.1-22.6,45.5-24,59.8-2.2c0.3,0.5,0.6,0.9,0.9,1.4l85.5,148c0.1,0.1,0.2,0.2,0.2,0.3c10.2,17.4,35.3,17.1,45.4-0.3l7.7-13.3c-11.6-0.6-22.1-6.9-27.9-17.1L157,30.5c-1.2-2.2,0.3-5,2.9-5h56.5c3.2,0,6.1,1.7,7.8,4.5l66.4,115c1.6,2.7,1.6,6.2,0,8.9l-7.7,13.3L243.8,235l-8.4,14.5c-13.1,22.6-45.7,23.6-59.5,1.4c-0.2-0.4-0.6-0.9-0.8-1.3l-85.5-148c-0.1-0.1-0.2-0.2-0.2-0.3c-10.2-17.3-35.3-17-45.3,0.3L36.3,115C48,115.6,58.5,122,64.3,132.1z" transform="translate(0, -25)"/></svg></span>
+        <span><strong>Zenith Growth</strong><small>Revenue &amp; ops control</small></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a class="topbar-link" aria-current="page" href="/ops/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Ops</a>
+        <a class="topbar-link" href="/crm/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Leads</a>
+        <a class="topbar-link" href="/campaigns/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Campaigns</a>
+        <a class="topbar-link" href="/budget/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Budget</a>
+        <button class="topbar-btn" data-logout type="button"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>Sign out</button>
+      </nav>
     </div>
-    <nav class="topbar-actions" aria-label="Platform sections">
-      <a class="topbar-link" aria-current="page" href="/ops/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Ops</a>
-      <a class="topbar-link" href="/crm/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Leads</a>
-      <a class="topbar-link" href="/campaigns/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Campaigns</a>
-      <a class="topbar-link" href="/budget/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Budget</a>
-      <button class="topbar-link topbar-btn" data-logout type="button"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>Sign out</button>
-    </nav>
   </header>
 
   <main id="main">

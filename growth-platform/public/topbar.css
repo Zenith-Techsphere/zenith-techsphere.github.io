@@ -1,0 +1,151 @@
+header.topbar {
+  min-height: 66px;
+  padding: 0 1.25rem;
+  background: #0d1f35;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: block;
+}
+
+.topbar-inner {
+  width: min(1460px, 100%);
+  min-height: 66px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.topbar a.brand,
+.topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #ffffff;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.topbar .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(200, 169, 110, 0.42);
+  background: rgba(255, 255, 255, 0.06);
+  color: #c8a96e;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.topbar .brand-logo {
+  display: block;
+}
+
+.topbar .brand strong,
+.topbar .brand small,
+.topbar .brand span > span {
+  display: block;
+}
+
+.topbar .brand strong {
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.topbar .brand small,
+.topbar .brand span > span {
+  margin-top: 0.14rem;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.topbar-nav a.topbar-link,
+.topbar-nav button.topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 38px;
+  padding: 0.42rem 0.78rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.topbar-nav a.topbar-link {
+  color: rgba(255, 255, 255, 0.78);
+  border-bottom: 2px solid transparent;
+}
+
+.topbar-nav a.topbar-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.topbar-nav a.topbar-link[aria-current="page"] {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+  border-bottom-color: #c8a96e;
+}
+
+.topbar-nav button.topbar-btn {
+  margin-inline-start: 0.4rem;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+}
+
+.topbar-nav button.topbar-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.46);
+}
+
+.topbar .ui-icon {
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
+@media (max-width: 780px) {
+  header.topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .topbar-nav {
+    width: 100%;
+    gap: 0.35rem;
+  }
+
+  .topbar-nav button.topbar-btn {
+    margin-inline-start: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .topbar-nav a.topbar-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+}

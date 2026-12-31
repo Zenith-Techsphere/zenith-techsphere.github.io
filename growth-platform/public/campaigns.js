@@ -236,9 +236,19 @@ function renderOutreach(items) {
   elements.outreachList.replaceChildren();
   for (const item of items) {
     const row = document.createElement('div'); row.className = 'record';
+    const head = document.createElement('div'); head.className = 'outreach-head';
     const title = document.createElement('strong'); title.textContent = `${item.prospect_business} · ${labelize(item.status)}`;
+    head.append(title);
+    if (item.lead_id) {
+      const crmLink = document.createElement('a');
+      crmLink.className = 'crm-chip';
+      crmLink.href = `/crm/?lead=${encodeURIComponent(item.lead_id)}`;
+      crmLink.textContent = `Open in CRM (${item.lead_reference || 'Linked'}${item.lead_stage_name ? ` · ${item.lead_stage_name}` : ''}) →`;
+      head.append(crmLink);
+    }
     const detail = document.createElement('span'); detail.textContent = `${item.relevance_reason} · Source: ${item.source}${item.outreach_message ? ` · Message: ${item.outreach_message}` : ''}${item.next_step ? ` · Next: ${item.next_step}` : ''}`;
-    row.append(title, detail);
+    row.append(head, detail);
+    const actions = document.createElement('div'); actions.className = 'outreach-actions';
     const transitions = {
       identified: ['reviewed', 'contacted', 'not_interested'], reviewed: ['contacted', 'not_interested'],
       contacted: ['responded', 'not_interested'], responded: ['qualified', 'not_interested'],
@@ -252,8 +262,36 @@ function renderOutreach(items) {
           method: 'PATCH', body: JSON.stringify({ status: select.value, notes: 'Manual CRM update' }),
         }, 'Outreach state updated.');
       });
-      row.append(select, button);
+      actions.append(select, button);
     }
+    if (!item.lead_id) {
+      const addLeadButton = document.createElement('button');
+      addLeadButton.type = 'button';
+      addLeadButton.textContent = '+ Add to Lead CRM';
+      addLeadButton.addEventListener('click', async () => {
+        addLeadButton.disabled = true;
+        try {
+          const result = await request(`${API_BASE}/campaigns/${campaignData.campaign.id}/outreach/${item.id}/lead`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Platform-Actor': 'local-platform-admin' },
+            body: JSON.stringify({}),
+          });
+          await loadCampaign(campaignData.campaign.id);
+          showStatus(
+            result.alreadyLinked
+              ? `${item.prospect_business} is already linked in Lead CRM.`
+              : `Added ${item.prospect_business} to Lead CRM (${result.lead?.reference ?? result.leadId}).`,
+            'success',
+          );
+        } catch (error) {
+          showStatus(error.message, 'error');
+        } finally {
+          addLeadButton.disabled = false;
+        }
+      });
+      actions.append(addLeadButton);
+    }
+    if (actions.childNodes.length) row.append(actions);
     elements.outreachList.append(row);
   }
 }
@@ -262,8 +300,15 @@ function renderLeads(leads) {
   elements.leadRows.replaceChildren(); elements.noLeads.hidden = leads.length > 0;
   for (const lead of leads) {
     const row = document.createElement('tr');
+    const nameCell = document.createElement('td');
+    const link = document.createElement('a');
+    link.className = 'table-link';
+    link.href = `/crm/?lead=${encodeURIComponent(lead.id)}`;
+    link.textContent = `${lead.is_test ? '[TEST] ' : ''}${lead.full_name} · ${lead.company_name}`;
+    nameCell.append(link);
+    row.append(nameCell);
     for (const value of [
-      `${lead.is_test ? '[TEST] ' : ''}${lead.full_name} · ${lead.company_name}`, labelize(lead.acquisition_channel_code),
+      labelize(lead.acquisition_channel_code),
       lead.content_title ?? lead.utm_content, labelize(lead.qualification_category), lead.stage_name,
     ]) { const cell = document.createElement('td'); cell.textContent = value || '—'; row.append(cell); }
     elements.leadRows.append(row);
@@ -420,7 +465,13 @@ elements.newCampaignForm.addEventListener('submit', async (event) => {
   } catch (error) { showStatus(error.message, 'error'); }
 });
 
-elements.campaignSelect.addEventListener('change', () => { selectedAssetId = null; loadCampaign(elements.campaignSelect.value); });
+elements.campaignSelect.addEventListener('change', () => {
+  selectedAssetId = null;
+  const url = new URL(window.location.href);
+  url.searchParams.set('campaign', elements.campaignSelect.value);
+  window.history.replaceState({}, '', url);
+  loadCampaign(elements.campaignSelect.value);
+});
 
 async function load(preferredCampaignId = null) {
   try {
@@ -428,8 +479,9 @@ async function load(preferredCampaignId = null) {
     populateCampaignOptions(response.options);
     const organic = response.campaigns.filter((campaign) => campaign.type === 'organic');
     if (!organic.length) throw new Error('No organic campaign is configured.');
-    const targetId = (preferredCampaignId && organic.some((c) => c.id === preferredCampaignId))
-      ? preferredCampaignId
+    const requestedId = preferredCampaignId || new URLSearchParams(window.location.search).get('campaign');
+    const targetId = (requestedId && organic.some((c) => c.id === requestedId))
+      ? requestedId
       : organic[0].id;
     renderCampaignSelector(organic, targetId);
     await loadCampaign(targetId);

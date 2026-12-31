@@ -39,3 +39,41 @@ button{min-height:40px;padding:.65rem 1rem;border:0;background:var(--navy);color
 .new-campaign-form button {
   justify-self: start;
 }
+.outreach-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.outreach-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.outreach-actions select {
+  width: auto;
+  min-width: 150px;
+  margin-top: 0;
+}
+.crm-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.crm-chip:hover {
+  text-decoration: underline;
+}
+.table-link {
+  color: var(--navy);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}

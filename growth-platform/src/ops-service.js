@@ -264,12 +264,12 @@ function collectDailyFocus(database, organizationId, { experiments, complianceIt
       owner: 'Sales',
       title: `Lead follow-up: ${row.full_name}${row.company_name ? ` (${row.company_name})` : ''}`,
       details: `${row.offer_name} · ${row.stage_name} · ${row.reason.replaceAll('_', ' ')}`,
-      linkHref: '/crm/',
+      linkHref: `/crm/?lead=${encodeURIComponent(row.lead_id)}`,
     });
   }
 
   const outreachRows = database.prepare(`
-    SELECT op.id, op.prospect_business, op.status, op.next_follow_up_at, op.next_step, c.name AS campaign_name
+    SELECT op.id, op.campaign_id, op.lead_id, op.prospect_business, op.status, op.next_follow_up_at, op.next_step, c.name AS campaign_name
     FROM outreach_prospects op
     JOIN campaigns c ON c.id = op.campaign_id AND c.organization_id = op.organization_id
     WHERE op.organization_id = ?
@@ -291,7 +291,9 @@ function collectDailyFocus(database, organizationId, { experiments, complianceIt
       owner: 'Outreach',
       title: `Outreach (${row.status}): ${row.prospect_business}`,
       details: `${row.campaign_name}${row.next_step ? ` · ${row.next_step}` : ''}`,
-      linkHref: '/campaigns/',
+      linkHref: row.lead_id
+        ? `/crm/?lead=${encodeURIComponent(row.lead_id)}`
+        : `/campaigns/?campaign=${encodeURIComponent(row.campaign_id)}`,
     });
   }
 
@@ -561,6 +563,38 @@ export function getOpsOverview(database, organizationSlug, now = new Date()) {
     timeZone: organization.timezone,
   });
 
+  const offerLinks = database.prepare(`
+    SELECT
+      o.slug AS offer_slug,
+      (
+        SELECT c.id
+        FROM campaigns c
+        WHERE c.organization_id = o.organization_id
+          AND c.offer_id = o.id
+          AND c.campaign_type = 'organic'
+        ORDER BY c.created_at DESC
+        LIMIT 1
+      ) AS campaign_id
+    FROM offers o
+    WHERE o.organization_id = ?
+  `).all(organization.id);
+  const campaignByOffer = new Map(offerLinks.map((row) => [row.offer_slug, row.campaign_id ?? null]));
+
+  const enrichExperiment = (exp) => {
+    const text = `${exp.code} ${exp.title}`.toLowerCase();
+    let offerSlug = null;
+    if (text.includes('pharmacy') || exp.code === 'exp-007') offerSlug = 'up-pharmacy-compliance';
+    else if (text.includes('axiom') || exp.code === 'exp-005') offerSlug = 'axiom-research';
+    else if (text.includes('prune') || exp.code === 'exp-004') offerSlug = 'prune-macos';
+    else if (text.includes('homoeonote')) offerSlug = 'homoeonote';
+    else if (text.includes('whatsapp')) offerSlug = 'whatsapp-crm-workflow';
+    return {
+      ...exp,
+      offerSlug,
+      campaignId: offerSlug ? (campaignByOffer.get(offerSlug) ?? null) : null,
+    };
+  };
+
   return {
     organization,
     summary: {
@@ -585,7 +619,7 @@ export function getOpsOverview(database, organizationSlug, now = new Date()) {
       milestoneTargetMinor: MILESTONE_TARGET_MINOR,
     },
     dailyFocus: daily.items,
-    experiments,
+    experiments: experiments.map(enrichExperiment),
     complianceItems,
     ledgerEntries,
     activities,

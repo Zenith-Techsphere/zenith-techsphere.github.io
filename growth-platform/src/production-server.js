@@ -20,9 +20,9 @@ import {
 } from './budget-service.js';
 import {
   CampaignConflictError, CampaignNotFoundError, CampaignValidationError,
-  buildTrackedLink, changeContentAssetStatus, changeOutreachStatus,
-  createOrganicCampaign, createOutreachProspect, getCampaignDetail, listCampaigns,
-  recordCampaignEffort, recordDistribution, recordLeadRevenue,
+  buildOutreachLeadPayload, buildTrackedLink, changeContentAssetStatus, changeOutreachStatus,
+  createOrganicCampaign, createOutreachProspect, getCampaignDetail, linkOutreachProspectLead,
+  listCampaigns, recordCampaignEffort, recordDistribution, recordLeadRevenue,
   updateContentAsset, updateDistributionMetrics,
 } from './campaign-service.js';
 import { loadConfig, validateProductionConfig } from './config.js';
@@ -45,7 +45,7 @@ const MAX_BODY_BYTES = 16 * 1024;
 
 const files = new Map([
   ['/', ['ops.html', true]], ['/budget', ['index.html', true]], ['/budget/', ['index.html', true]],
-  ['/app.js', ['app.js', true]], ['/styles.css', ['styles.css', true]],
+  ['/app.js', ['app.js', true]], ['/styles.css', ['styles.css', true]], ['/topbar.css', ['topbar.css', true]],
   ['/crm', ['crm.html', true]], ['/crm/', ['crm.html', true]], ['/crm.js', ['crm.js', true]], ['/crm.css', ['crm.css', true]],
   ['/campaigns', ['campaigns.html', true]], ['/campaigns/', ['campaigns.html', true]], ['/campaigns.js', ['campaigns.js', true]], ['/campaigns.css', ['campaigns.css', true]],
   ['/ops', ['ops.html', true]], ['/ops/', ['ops.html', true]], ['/ops.js', ['ops.js', true]], ['/ops.css', ['ops.css', true]],
@@ -258,6 +258,17 @@ export function createGrowthServer({ database, config }) {
       if (outreachRoute && request.method === 'POST') { const body = await readJsonBody(request); body.actor = session.username; return sendJson(response, config, 201, createOutreachProspect(database, outreachRoute[1], decodeURIComponent(outreachRoute[2]), body)); }
       const outreachStatusRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/campaigns\/([^/]+)\/outreach\/([^/]+)$/);
       if (outreachStatusRoute && request.method === 'PATCH') return sendJson(response, config, 200, changeOutreachStatus(database, outreachStatusRoute[1], decodeURIComponent(outreachStatusRoute[2]), decodeURIComponent(outreachStatusRoute[3]), await readJsonBody(request), session.username));
+      const outreachLeadRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/campaigns\/([^/]+)\/outreach\/([^/]+)\/lead$/);
+      if (outreachLeadRoute && request.method === 'POST') {
+        const [, slug, rawCampaignId, rawProspectId] = outreachLeadRoute;
+        const campaignId = decodeURIComponent(rawCampaignId);
+        const prospectId = decodeURIComponent(rawProspectId);
+        const payload = buildOutreachLeadPayload(database, slug, campaignId, prospectId);
+        if (payload.alreadyLinked) return sendJson(response, config, 200, payload);
+        const lead = createManualLead(database, slug, payload.input, session.username);
+        linkOutreachProspectLead(database, slug, campaignId, prospectId, lead.id);
+        return sendJson(response, config, 201, { alreadyLinked: false, leadId: lead.id, lead });
+      }
 
       const optionsRoute = url.pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/crm-options$/);
       if (optionsRoute && request.method === 'GET') return sendJson(response, config, 200, listCrmOptions(database, optionsRoute[1]));
