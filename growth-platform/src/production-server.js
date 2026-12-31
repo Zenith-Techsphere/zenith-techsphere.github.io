@@ -36,6 +36,7 @@ import {
   updateOpsSettings,
 } from './ops-service.js';
 import { createRateLimiter } from './rate-limiter.js';
+import { TrialValidationError, verifyOrIssueInstallTrial } from './trial-service.js';
 import { verifyTurnstile } from './turnstile-service.js';
 
 const SOURCE_DIRECTORY = dirname(fileURLToPath(import.meta.url));
@@ -141,7 +142,7 @@ function handleError(request, response, config, error) {
     : {};
   if (error instanceof AuthenticationError) return sendJson(response, config, 401, { error: 'unauthorized', message: error.message }, corsHeaders);
   if (error instanceof AuthorizationError) return sendJson(response, config, 403, { error: 'forbidden', message: error.message }, corsHeaders);
-  if (error instanceof BudgetValidationError || error instanceof AcquisitionValidationError || error instanceof CampaignValidationError || error instanceof AnalyticsValidationError || error instanceof OpsValidationError) return sendJson(response, config, 400, { error: 'validation_error', message: error.message }, corsHeaders);
+  if (error instanceof BudgetValidationError || error instanceof AcquisitionValidationError || error instanceof CampaignValidationError || error instanceof AnalyticsValidationError || error instanceof OpsValidationError || error instanceof TrialValidationError) return sendJson(response, config, 400, { error: 'validation_error', message: error.message }, corsHeaders);
   if (error instanceof AcquisitionNotFoundError || error instanceof BudgetNotFoundError || error instanceof CampaignNotFoundError || error instanceof OpsNotFoundError) return sendJson(response, config, 404, { error: 'not_found', message: error.message }, corsHeaders);
   if (error instanceof BudgetConflictError || error instanceof AcquisitionConflictError || error instanceof CampaignConflictError) return sendJson(response, config, 409, { error: 'conflict', message: error.message }, corsHeaders);
   console.error(JSON.stringify({ level: 'error', event: 'request_error', message: error.message, stack: error.stack }));
@@ -151,6 +152,7 @@ function handleError(request, response, config, error) {
 export function createGrowthServer({ database, config }) {
   const publicLeadLimit = createRateLimiter({ limit: 10, windowMs: 60 * 60_000 });
   const analyticsLimit = createRateLimiter({ limit: 120, windowMs: 60 * 60_000 });
+  const trialLimit = createRateLimiter({ limit: 60, windowMs: 60 * 60_000 });
   const loginLimit = createRateLimiter({ limit: 10, windowMs: 15 * 60_000 });
 
   const server = createServer(async (request, response) => {
@@ -199,6 +201,16 @@ export function createGrowthServer({ database, config }) {
         if (!limit.allowed) return sendJson(response, config, 429, { error: 'rate_limited', message: 'Too many analytics events.' }, { 'Retry-After': String(limit.retryAfterSeconds) });
         const result = recordPublicAnalyticsEvent(database, await readJsonBody(request));
         return sendJson(response, config, 202, result, config.publicOrigin ? { 'Access-Control-Allow-Origin': config.publicOrigin, Vary: 'Origin' } : {});
+      }
+      if (request.method === 'POST' && url.pathname === '/api/v1/public/trials/verify') {
+        if (!hostAllowed(request, config.publicApiOrigin, config.production)) throw new AuthorizationError('public API host is required');
+        if (request.headers.origin && !originAllowed(request, config.publicOrigin, config.production)) throw new AuthorizationError('origin is not allowed');
+        const limit = trialLimit(clientIp(request, config));
+        if (!limit.allowed) return sendJson(response, config, 429, { error: 'rate_limited', message: 'Too many verification checks. Please try later.' }, { 'Retry-After': String(limit.retryAfterSeconds) });
+        const result = verifyOrIssueInstallTrial(database, await readJsonBody(request), {
+          privateKeyPem: config.trialSigningPrivateKeyPem ?? null,
+        });
+        return sendJson(response, config, 200, result, config.publicOrigin ? { 'Access-Control-Allow-Origin': config.publicOrigin, Vary: 'Origin' } : {});
       }
       if (request.method === 'POST' && url.pathname === '/api/v1/public/leads') {
         if (!hostAllowed(request, config.publicApiOrigin, config.production)) throw new AuthorizationError('public API host is required');

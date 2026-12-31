@@ -40,6 +40,9 @@ export function loadConfig(env = process.env) {
     publicApiOrigin,
     privateOrigin,
     turnstileSecret: env.GROWTH_TURNSTILE_SECRET ?? null,
+    trialSigningPrivateKeyPem: env.GROWTH_TRIAL_SIGNING_PRIVATE_KEY
+      ? env.GROWTH_TRIAL_SIGNING_PRIVATE_KEY.replace(/\\n/g, '\n')
+      : null,
     sessionSecret,
     sessionHours: Number(env.GROWTH_SESSION_HOURS ?? 8),
     secureCookies: booleanValue(env.GROWTH_COOKIE_SECURE, production),
