@@ -14,6 +14,11 @@ const el = {
   kpiOpenGatesNote: document.querySelector('#kpi-open-gates-note'),
   kpiOpenLeads: document.querySelector('#kpi-open-leads'),
   focusCount: document.querySelector('#focus-count'),
+  handoverCard: document.querySelector('#handover-card'),
+  handoverDisplay: document.querySelector('#handover-display'),
+  handoverDisplayMeta: document.querySelector('#handover-display-meta'),
+  handoverEditBtn: document.querySelector('#handover-edit-btn'),
+  handoverCancelBtn: document.querySelector('#handover-cancel-btn'),
   handoverForm: document.querySelector('#handover-form'),
   handoverNote: document.querySelector('#handover-note'),
   handoverMeta: document.querySelector('#handover-meta'),
@@ -53,9 +58,61 @@ const ACTIVITY_SOURCE_LABELS = {
   distribution: 'Published',
   ops_experiment: 'Initiative Update',
   ops_gate: 'Gate Update',
+  ops_handover: 'Pinned Handover',
   ops_ledger: 'Ledger',
   crm_lead: 'CRM Lead',
 };
+
+function localDateString(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+function formatLocalDateTime(value) {
+  if (!value) return '';
+  const dt = new Date(value);
+  if (Number.isNaN(dt.getTime())) return String(value);
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZoneName: 'short',
+  }).format(dt);
+}
+
+function formatLocalTime(value) {
+  if (!value) return '';
+  const dt = new Date(value);
+  if (Number.isNaN(dt.getTime())) return '';
+  return new Intl.DateTimeFormat(undefined, {
+    timeStyle: 'short',
+    timeZoneName: 'short',
+  }).format(dt);
+}
+
+function renderLinkedText(container, text) {
+  container.replaceChildren();
+  const urlPattern = /https:\/\/[^\s<>()]+/g;
+  let cursor = 0;
+  for (const match of text.matchAll(urlPattern)) {
+    const url = match[0].replace(/[.,;:!?)]+$/, '');
+    if (match.index > cursor) {
+      container.append(document.createTextNode(text.slice(cursor, match.index)));
+    }
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.textContent = url;
+    container.append(anchor);
+    cursor = match.index + url.length;
+  }
+  if (cursor < text.length) {
+    container.append(document.createTextNode(text.slice(cursor)));
+  }
+}
 
 const SLOT_LABELS = {
   active: 'Active',
@@ -285,9 +342,10 @@ const URGENCY_LABELS = {
 };
 
 function renderDailyFocus(items = [], todayDate = '') {
+  const localToday = localDateString();
   el.dailyFocusList.replaceChildren();
   el.emptyFocus.hidden = items.length > 0;
-  el.focusCount.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}${todayDate ? ` · ${todayDate}` : ''}`;
+  el.focusCount.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${localToday || todayDate}`;
 
   for (const item of items) {
     const row = document.createElement('article');
@@ -296,9 +354,12 @@ function renderDailyFocus(items = [], todayDate = '') {
     const left = document.createElement('div');
     const title = document.createElement('strong');
     title.textContent = item.title;
+    const dueLabel = item.dueAt
+      ? formatLocalDateTime(item.dueAt)
+      : (item.dueDate ?? '');
     const meta = document.createElement('p');
     meta.className = 'ops-meta';
-    meta.textContent = `${item.owner}${item.dueDate ? ` · Due ${item.dueDate}` : ''}${item.details ? ` — ${item.details}` : ''}`;
+    meta.textContent = `${item.owner}${dueLabel ? ` · Due ${dueLabel}` : ''}${item.details ? ` — ${item.details}` : ''}`;
     left.append(title, meta);
 
     const right = document.createElement('div');
@@ -333,7 +394,19 @@ function renderActivities() {
     const tr = document.createElement('tr');
 
     const tdDate = document.createElement('td');
-    tdDate.textContent = item.activityDate;
+    const usesBrowserInstant = item.occurredAt && item.source !== 'team_log' && item.source !== 'ops_ledger';
+    const displayDate = usesBrowserInstant
+      ? localDateString(new Date(item.occurredAt))
+      : item.activityDate;
+    const dateLine = document.createElement('div');
+    dateLine.textContent = displayDate;
+    tdDate.append(dateLine);
+    if (item.occurredAt) {
+      const timeLine = document.createElement('div');
+      timeLine.className = 'ops-meta';
+      timeLine.textContent = formatLocalTime(item.occurredAt);
+      tdDate.append(timeLine);
+    }
 
     const tdActor = document.createElement('td');
     tdActor.textContent = item.actor;
@@ -371,6 +444,29 @@ function renderActivities() {
   }
 }
 
+function renderHandover(summary, { editing = false } = {}) {
+  const note = summary.handoverNote ?? '';
+  const hasNote = Boolean(note.trim());
+  const metaText = summary.handoverUpdatedAt
+    ? `Saved ${formatLocalDateTime(summary.handoverUpdatedAt)} by ${summary.handoverUpdatedBy || 'team'}`
+    : 'Not saved yet';
+
+  el.handoverNote.value = note;
+  el.handoverMeta.textContent = metaText;
+  el.handoverDisplayMeta.textContent = metaText;
+
+  if (hasNote) {
+    renderLinkedText(el.handoverDisplay, note);
+  } else {
+    el.handoverDisplay.replaceChildren();
+  }
+
+  const showEditor = editing || !hasNote;
+  el.handoverCard.hidden = !hasNote || showEditor;
+  el.handoverForm.hidden = !showEditor;
+  el.handoverCancelBtn.hidden = !hasNote;
+}
+
 function renderAll(data) {
   const { organization, summary, dailyFocus = [], experiments, complianceItems, ledgerEntries, activities = [] } = data;
   el.orgSubtitle.textContent = `${organization.legalName} · Unified control plane`;
@@ -383,10 +479,7 @@ function renderAll(data) {
   el.kpiBlockedGates.textContent = String(summary.blockedComplianceCount);
   el.kpiOpenGatesNote.textContent = `${summary.openComplianceCount} total open gates`;
   el.kpiOpenLeads.textContent = `${summary.openLeads} (${summary.totalLeads} total)`;
-  el.handoverNote.value = summary.handoverNote ?? '';
-  el.handoverMeta.textContent = summary.handoverUpdatedAt
-    ? `Saved ${String(summary.handoverUpdatedAt).slice(0, 16).replace('T', ' ')} by ${summary.handoverUpdatedBy || 'team'}`
-    : 'Not saved yet';
+  renderHandover(summary);
 
   latestActivities = activities;
   renderDailyFocus(dailyFocus, summary.todayDate);
@@ -395,6 +488,17 @@ function renderAll(data) {
   renderActivities();
   renderLedger(ledgerEntries, summary);
 }
+
+el.handoverEditBtn.addEventListener('click', () => {
+  el.handoverCard.hidden = true;
+  el.handoverForm.hidden = false;
+  el.handoverNote.focus();
+});
+
+el.handoverCancelBtn.addEventListener('click', () => {
+  el.handoverForm.hidden = true;
+  el.handoverCard.hidden = false;
+});
 
 el.handoverForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -492,7 +596,7 @@ el.ledgerForm.addEventListener('submit', async (event) => {
       }),
     });
     el.ledgerForm.reset();
-    el.ledgerForm.querySelector('[name="entryDate"]').valueAsDate = new Date();
+    el.ledgerForm.querySelector('[name="entryDate"]').value = localDateString();
     el.ledgerForm.querySelector('[name="feeRupees"]').value = '0.00';
     renderAll(next);
     setStatus('Ledger entry recorded.', 'success');
@@ -523,7 +627,7 @@ el.activityForm.addEventListener('submit', async (event) => {
       }),
     });
     el.activityForm.reset();
-    el.activityForm.querySelector('[name="activityDate"]').valueAsDate = new Date();
+    el.activityForm.querySelector('[name="activityDate"]').value = localDateString();
     renderAll(next);
     setStatus('Activity logged to team feed.', 'success');
   } catch (err) {
@@ -534,8 +638,8 @@ el.activityForm.addEventListener('submit', async (event) => {
 });
 
 async function init() {
-  el.ledgerForm.querySelector('[name="entryDate"]').valueAsDate = new Date();
-  el.activityForm.querySelector('[name="activityDate"]').valueAsDate = new Date();
+  el.ledgerForm.querySelector('[name="entryDate"]').value = localDateString();
+  el.activityForm.querySelector('[name="activityDate"]').value = localDateString();
   try {
     renderAll(await apiJson(opsEndpoint));
     setStatus('All active bets, store gates, and ledger totals synced.', 'safe');

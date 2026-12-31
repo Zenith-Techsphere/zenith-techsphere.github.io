@@ -46,10 +46,18 @@ function labelize(value) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+function localDateString(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 function formatTime(value) {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('en-IN', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short',
   }).format(new Date(value));
 }
 
@@ -242,7 +250,7 @@ function renderDetail(lead) {
   renderTimeline(elements.history, lead.stageHistory,
     (item) => [`${item.from_name ?? 'Captured'} → ${item.to_name}`, `${formatTime(item.occurred_at)} · ${item.actor}${item.reason ? ` · ${item.reason}` : ''}`]);
   elements.revenueSection.hidden = lead.pipeline.code !== 'won';
-  elements.revenueForm.elements.recognizedAt.value = new Date().toISOString().slice(0, 10);
+  elements.revenueForm.elements.recognizedAt.value = localDateString();
   renderRecords(elements.revenueList, lead.revenue ?? [],
     (item) => [`${labelize(item.value_type)} · ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: item.currency }).format(item.amount_minor / 100)}`, `${formatTime(item.recognized_at)}${item.notes ? ` · ${item.notes}` : ''}`],
     'No revenue has been recorded.');
@@ -326,7 +334,7 @@ elements.manualLeadForm.addEventListener('submit', async (event) => {
       }),
     });
     elements.manualLeadForm.reset();
-    elements.manualLeadForm.elements.followUpDate.value = new Date().toISOString().slice(0, 10);
+    elements.manualLeadForm.elements.followUpDate.value = localDateString();
     elements.manualLeadPanel.open = false;
     await loadLeads();
     await selectLead(created.id);
@@ -353,7 +361,7 @@ async function load() {
     fillSelect(elements.filters.offer, options.offers);
     fillSelect(elements.manualLeadOffer, options.offers);
     fillSelect(elements.stageSelect, options.stages);
-    elements.manualLeadForm.elements.followUpDate.value = new Date().toISOString().slice(0, 10);
+    elements.manualLeadForm.elements.followUpDate.value = localDateString();
     await loadLeads();
   } catch (error) {
     showStatus(error.message, 'error');

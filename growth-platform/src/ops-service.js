@@ -165,6 +165,20 @@ function mapCampaignCategory(activityType = '') {
   return 'content_blog';
 }
 
+function formatDateInTimeZone(value, timeZone = 'Asia/Kolkata') {
+  if (!value) return null;
+  const text = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return text.slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
+}
+
 function addDaysIso(dateStr, days) {
   const [year, month, day] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(year, month - 1, day + days));
@@ -178,8 +192,8 @@ function classifyDueUrgency(dateStr, todayDate, fallbackUrgency = 'due_soon') {
   return fallbackUrgency;
 }
 
-function collectDailyFocus(database, organizationId, { experiments, complianceItems }, now = new Date()) {
-  const todayDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now);
+function collectDailyFocus(database, organizationId, { experiments, complianceItems, timeZone = 'Asia/Kolkata' }, now = new Date()) {
+  const todayDate = formatDateInTimeZone(now.toISOString(), timeZone);
   const gateHorizon = addDaysIso(todayDate, 7);
   const followUpHorizon = addDaysIso(todayDate, 3);
   const experimentHorizon = addDaysIso(todayDate, 14);
@@ -240,12 +254,13 @@ function collectDailyFocus(database, organizationId, { experiments, complianceIt
   `).all(organizationId, followUpHorizon);
 
   for (const row of followUpRows) {
-    const dueDate = String(row.due_at).slice(0, 10);
+    const dueDate = formatDateInTimeZone(row.due_at, timeZone);
     focus.push({
       id: `focus_fu_${row.id}`,
       kind: 'lead_followup',
       urgency: classifyDueUrgency(dueDate, todayDate, 'due_soon'),
       dueDate,
+      dueAt: row.due_at,
       owner: 'Sales',
       title: `Lead follow-up: ${row.full_name}${row.company_name ? ` (${row.company_name})` : ''}`,
       details: `${row.offer_name} · ${row.stage_name} · ${row.reason.replaceAll('_', ' ')}`,
@@ -266,12 +281,13 @@ function collectDailyFocus(database, organizationId, { experiments, complianceIt
   `).all(organizationId, followUpHorizon);
 
   for (const row of outreachRows) {
-    const dueDate = String(row.next_follow_up_at).slice(0, 10);
+    const dueDate = formatDateInTimeZone(row.next_follow_up_at, timeZone);
     focus.push({
       id: `focus_out_${row.id}`,
       kind: 'outreach',
       urgency: classifyDueUrgency(dueDate, todayDate, 'due_soon'),
       dueDate,
+      dueAt: row.next_follow_up_at,
       owner: 'Outreach',
       title: `Outreach (${row.status}): ${row.prospect_business}`,
       details: `${row.campaign_name}${row.next_step ? ` · ${row.next_step}` : ''}`,
@@ -289,7 +305,7 @@ function collectDailyFocus(database, organizationId, { experiments, complianceIt
   };
 }
 
-function collectUnifiedActivities(database, organizationId, { experiments, complianceItems, ledgerEntries }) {
+function collectUnifiedActivities(database, organizationId, { experiments, complianceItems, ledgerEntries, settings, timeZone = 'Asia/Kolkata' }) {
   const teamRows = database.prepare(`
     SELECT *
     FROM ops_activities
@@ -346,11 +362,26 @@ function collectUnifiedActivities(database, organizationId, { experiments, compl
     });
   }
 
+  if (settings?.handoverUpdatedAt && settings?.handoverNote) {
+    items.push({
+      id: `handover_${organizationId}`,
+      source: 'ops_handover',
+      activityDate: formatDateInTimeZone(settings.handoverUpdatedAt, timeZone),
+      occurredAt: settings.handoverUpdatedAt,
+      actor: settings.handoverUpdatedBy || 'team',
+      category: 'engineering',
+      initiativeCode: 'handover',
+      minutesSpent: null,
+      summary: 'Updated pinned session handover',
+      details: settings.handoverNote,
+    });
+  }
+
   for (const row of effortRows) {
     items.push({
       id: `eff_${row.id}`,
       source: 'campaign_effort',
-      activityDate: String(row.occurred_at).slice(0, 10),
+      activityDate: formatDateInTimeZone(row.occurred_at, timeZone),
       occurredAt: row.occurred_at,
       actor: row.person,
       category: mapCampaignCategory(row.activity_type),
@@ -365,7 +396,7 @@ function collectUnifiedActivities(database, organizationId, { experiments, compl
     items.push({
       id: `dist_${row.id}`,
       source: 'distribution',
-      activityDate: String(row.occurred_at).slice(0, 10),
+      activityDate: formatDateInTimeZone(row.occurred_at, timeZone),
       occurredAt: row.occurred_at,
       actor: row.actor,
       category: 'content_blog',
@@ -381,7 +412,7 @@ function collectUnifiedActivities(database, organizationId, { experiments, compl
     items.push({
       id: `exp_${exp.id}`,
       source: 'ops_experiment',
-      activityDate: String(exp.updatedAt).slice(0, 10),
+      activityDate: formatDateInTimeZone(exp.updatedAt, timeZone),
       occurredAt: exp.updatedAt,
       actor: exp.updatedBy,
       category: 'engineering',
@@ -397,7 +428,7 @@ function collectUnifiedActivities(database, organizationId, { experiments, compl
     items.push({
       id: `gate_${gate.id}`,
       source: 'ops_gate',
-      activityDate: String(gate.updatedAt).slice(0, 10),
+      activityDate: formatDateInTimeZone(gate.updatedAt, timeZone),
       occurredAt: gate.updatedAt,
       actor: gate.owner,
       category: 'finance_compliance',
@@ -428,7 +459,7 @@ function collectUnifiedActivities(database, organizationId, { experiments, compl
     items.push({
       id: `lead_${lead.id}`,
       source: 'crm_lead',
-      activityDate: String(lead.created_at).slice(0, 10),
+      activityDate: formatDateInTimeZone(lead.created_at, timeZone),
       occurredAt: lead.created_at,
       actor: 'Inbound',
       category: 'sales_outreach',
@@ -516,11 +547,18 @@ export function getOpsOverview(database, organizationSlug, now = new Date()) {
     netProfitMinor += entry.netMinor;
   }
 
-  const daily = collectDailyFocus(database, organization.id, { experiments, complianceItems }, now);
+  const daily = collectDailyFocus(
+    database,
+    organization.id,
+    { experiments, complianceItems, timeZone: organization.timezone },
+    now,
+  );
   const activities = collectUnifiedActivities(database, organization.id, {
     experiments,
     complianceItems,
     ledgerEntries,
+    settings,
+    timeZone: organization.timezone,
   });
 
   return {
@@ -590,7 +628,7 @@ export function updateOpsSettings(database, organizationSlug, input, actor = 'ad
   const now = new Date().toISOString();
   const hasHandover = input?.handoverNote !== undefined;
   const handoverNote = hasHandover
-    ? cleanText(input.handoverNote ?? '', 'handoverNote', { max: 1000 })
+    ? cleanText(input.handoverNote ?? '', 'handoverNote', { max: 2000 })
     : current.handoverNote;
   const handoverUpdatedAt = hasHandover ? now : current.handoverUpdatedAt;
   const handoverUpdatedBy = hasHandover ? actor : current.handoverUpdatedBy;

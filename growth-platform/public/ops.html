@@ -79,14 +79,31 @@
       </div>
 
       <div class="ops-today-grid">
-        <form id="handover-form" class="ops-handover-form" aria-labelledby="handover-label">
-          <label id="handover-label" for="handover-note">Pinned Handover / Top Priorities for Next Session</label>
-          <textarea id="handover-note" name="handoverNote" rows="3" maxlength="1000" placeholder="e.g. Waiting on Apple IDFC verification; follow up Virat DM + Lucknow Batch 1 calls today."></textarea>
-          <div class="ops-handover-footer">
-            <span id="handover-meta" class="ops-meta">Not saved yet</span>
-            <button id="handover-save-btn" type="submit">Save handover</button>
-          </div>
-        </form>
+        <div class="ops-handover-box">
+          <article id="handover-card" class="ops-handover-card" hidden aria-labelledby="handover-card-title">
+            <div class="ops-handover-card-head">
+              <div>
+                <span class="ops-pill">Pinned Handover</span>
+                <h3 id="handover-card-title" class="ops-subheading">Next Session Priorities</h3>
+              </div>
+              <button id="handover-edit-btn" type="button" class="ops-btn-secondary">Edit</button>
+            </div>
+            <div id="handover-display" class="ops-handover-body"></div>
+            <p id="handover-display-meta" class="ops-meta"></p>
+          </article>
+
+          <form id="handover-form" class="ops-handover-form" aria-labelledby="handover-label">
+            <label id="handover-label" for="handover-note">Pinned Handover / Top Priorities for Next Session</label>
+            <textarea id="handover-note" name="handoverNote" rows="6" maxlength="2000" placeholder="e.g. Waiting on Apple IDFC verification; follow up Virat DM + Lucknow Batch 1 calls today."></textarea>
+            <div class="ops-handover-footer">
+              <span id="handover-meta" class="ops-meta">Not saved yet</span>
+              <div class="ops-handover-actions">
+                <button id="handover-cancel-btn" type="button" class="ops-btn-secondary" hidden>Cancel</button>
+                <button id="handover-save-btn" type="submit">Save handover</button>
+              </div>
+            </div>
+          </form>
+        </div>
 
         <div>
           <div id="daily-focus-list" class="ops-focus-list"></div>

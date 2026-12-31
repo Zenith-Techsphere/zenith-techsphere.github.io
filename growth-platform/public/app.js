@@ -37,11 +37,11 @@ function formatPeriod(month) {
   }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
 }
 
-function formatTimestamp(timestamp, timeZone) {
-  return new Intl.DateTimeFormat('en-IN', {
+function formatTimestamp(timestamp) {
+  return new Intl.DateTimeFormat(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
-    timeZone,
+    timeZoneName: 'short',
   }).format(new Date(timestamp));
 }
 

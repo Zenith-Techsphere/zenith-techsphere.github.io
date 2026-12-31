@@ -321,6 +321,45 @@
   align-items: start;
 }
 
+.ops-handover-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ops-handover-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  background: var(--canvas);
+}
+
+.ops-handover-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ops-handover-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink, #17202a);
+  padding: 0.7rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ops-handover-body a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
 .ops-handover-form {
   display: flex;
   flex-direction: column;
@@ -353,13 +392,29 @@
   gap: 0.75rem;
 }
 
-.ops-handover-footer button {
+.ops-handover-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ops-handover-footer button[type="submit"] {
   padding: 0.45rem 0.85rem;
   background: var(--navy);
   color: white;
   border: 0;
   cursor: pointer;
   font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ops-btn-secondary {
+  padding: 0.38rem 0.75rem;
+  background: var(--surface);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 

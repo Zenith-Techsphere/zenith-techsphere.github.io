@@ -274,6 +274,9 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
     const rootPage = await dispatch(server, { url: '/', headers: { cookie } });
     assert.equal(rootPage.statusCode, 200);
     assert.match(rootPage.payload, /Company Command/);
+    assert.match(rootPage.payload, /id="handover-card"/);
+    assert.match(rootPage.payload, /id="handover-display"/);
+    assert.match(rootPage.payload, /id="handover-edit-btn"/);
 
     const budgetPage = await dispatch(server, { url: '/budget/', headers: { cookie } });
     assert.equal(budgetPage.statusCode, 200);
@@ -290,6 +293,19 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
     assert.equal(handoverOverview.summary.wipLimit, 2);
     assert.equal(handoverOverview.summary.handoverNote, 'Follow up Virat DM on SPSS/AMOS & verify Razorpay UPI.');
     assert.equal(handoverOverview.summary.handoverUpdatedBy, 'founder-wip');
+    const handoverActivity = handoverOverview.activities.find((item) => item.source === 'ops_handover');
+    assert.ok(handoverActivity);
+    assert.equal(handoverActivity.summary, 'Updated pinned session handover');
+    assert.equal(handoverActivity.details, 'Follow up Virat DM on SPSS/AMOS & verify Razorpay UPI.');
+    assert.equal(
+      handoverActivity.activityDate,
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date(handoverOverview.summary.handoverUpdatedAt)),
+    );
 
     const badPhoneRes = await dispatch(server, {
       method: 'POST',

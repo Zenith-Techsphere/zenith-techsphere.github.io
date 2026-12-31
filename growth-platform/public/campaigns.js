@@ -37,10 +37,18 @@ function formatMoney(minor, currency = 'INR') {
     .format(minor / 100);
 }
 
+function localDateString(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 function formatDate(value, includeTime = false) {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('en-IN', {
-    dateStyle: 'medium', ...(includeTime ? { timeStyle: 'short' } : {}), timeZone: 'Asia/Kolkata',
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium', ...(includeTime ? { timeStyle: 'short', timeZoneName: 'short' } : {}),
   }).format(new Date(value));
 }
 
@@ -359,7 +367,7 @@ function populateCampaignOptions(options) {
     channelSelect.append(option);
   }
   if (!elements.newCampaignForm.elements.startDate.value) {
-    elements.newCampaignForm.elements.startDate.value = new Date().toISOString().slice(0, 10);
+    elements.newCampaignForm.elements.startDate.value = localDateString();
   }
 }
 
