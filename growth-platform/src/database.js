@@ -203,14 +203,26 @@ export function seedAcquisition(database, now = new Date()) {
   database.exec(`
     UPDATE offers
     SET status = CASE
-      WHEN id = 'offer_whatsapp_crm' THEN 'active'
+      WHEN id IN (
+        'offer_whatsapp_crm',
+        'offer_axiom_research',
+        'offer_up_pharmacy',
+        'offer_prune_macos',
+        'offer_homoeonote'
+      ) THEN 'active'
       ELSE 'draft'
     END
     WHERE organization_id = 'org_zenith';
 
     UPDATE funnels
     SET status = CASE
-      WHEN id = 'funnel_whatsapp_crm_v1' THEN 'active'
+      WHEN id IN (
+        'funnel_whatsapp_crm_v1',
+        'funnel_axiom_research_v1',
+        'funnel_up_pharmacy_v1',
+        'funnel_prune_macos_v1',
+        'funnel_homoeonote_v1'
+      ) THEN 'active'
       ELSE 'draft'
     END
     WHERE organization_id = 'org_zenith';

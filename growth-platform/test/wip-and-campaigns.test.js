@@ -5,7 +5,7 @@ import { describe, test } from 'node:test';
 
 import { provisionUser } from '../src/auth-service.js';
 import { listCampaignOptions, listCampaigns, recordCampaignEffort } from '../src/campaign-service.js';
-import { openDatabase } from '../src/database.js';
+import { openDatabase, seedAcquisition } from '../src/database.js';
 import { createGrowthServer } from '../src/production-server.js';
 
 const config = {
@@ -354,6 +354,27 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
     const favPng = await dispatch(server, { url: '/favicon-32x32.png' });
     assert.equal(favPng.statusCode, 200);
     assert.match(favPng.headers['content-type'], /image\/png/);
+
+    // Re-seeding an existing DB (e.g. production restart) must keep active product offers & funnels active.
+    seedAcquisition(database);
+    const pharmaLeadRes = await dispatch(server, {
+      method: 'POST',
+      url: '/api/v1/organizations/zenith-techsphere/leads',
+      headers: { cookie, 'x-csrf-token': csrf },
+      body: {
+        fullName: 'Anuj Medicals',
+        companyName: 'Anuj Medicals',
+        offerSlug: 'up-pharmacy-compliance',
+        source: 'organic',
+        channel: 'whatsapp',
+        qualificationCategory: 'qualified',
+        followUpDate: todayDate,
+        phone: '+917398951960',
+        city: 'Lucknow',
+        requirement: 'Sent /pharma/?s=anuj WhatsApp preview and received auto-reply.',
+      },
+    });
+    assert.equal(pharmaLeadRes.statusCode, 201);
     database.close();
   });
 });
