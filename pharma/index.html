@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>UP FSDA Pharmacy Compliance Portal | Zenith Techsphere</title>
   <meta name="description" content="Login-free UP FSDA (Order FSDA/OC/2026-27/3208) compliant public website, Form 20/21 licence card, UPPC pharmacist profile, 7-day stock table, and printable billing-counter QR standee for Uttar Pradesh medical stores.">
   <meta property="og:title" content="UP FSDA Pharmacy Compliance Portal | Zenith Techsphere">
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/pharma/pharma.css?v=2">
+  <link rel="stylesheet" href="/pharma/pharma.css?v=3">
 </head>
 <body>
   <a class="skip-link no-print" href="#main-content">Skip to main content</a>
@@ -22,12 +22,12 @@
     <div class="nav-inner">
       <a class="brand-link" href="/">
         <img src="/zenith-logo.svg" alt="" width="28" height="28">
-        <span>Zenith Techsphere · UP FSDA Portal</span>
+        <span>Zenith Techsphere · UP FSDA</span>
       </a>
       <div class="nav-actions">
-        <a class="btn btn-secondary" href="/">Zenith Home</a>
-        <button type="button" class="btn btn-secondary" id="print-standee-btn">Print Counter QR Standee</button>
-        <a class="btn btn-primary" id="header-claim-link" href="mailto:info@zenith-techsphere.com?subject=Activate%20UP%20FSDA%20Pharmacy%20Portal">Claim This Portal (₹1,999)</a>
+        <a class="btn btn-secondary nav-hide-mobile" href="/">Zenith Home</a>
+        <button type="button" class="btn btn-secondary nav-hide-mobile" id="print-standee-btn">Print Counter QR Standee</button>
+        <a class="btn btn-primary" id="header-claim-link" href="mailto:info@zenith-techsphere.com?subject=Activate%20UP%20FSDA%20Pharmacy%20Portal">Claim (₹1,999)</a>
       </div>
     </div>
   </header>
@@ -324,6 +324,11 @@
     <span>Contact: <a href="mailto:info@zenith-techsphere.com">info@zenith-techsphere.com</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
   </footer>
 
+  <nav class="mobile-action-bar no-print" aria-label="Quick store actions">
+    <a class="btn btn-success" id="mobile-whatsapp-btn" href="tel:08562960786">WhatsApp Parchi</a>
+    <a class="btn btn-secondary" id="mobile-call-btn" href="tel:08562960786">Call Store</a>
+  </nav>
+
   <script src="/pharma/qrcodegen.js"></script>
   <script>
     (function () {
@@ -561,6 +566,8 @@
         const ns = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(ns, "svg");
         svg.setAttribute("viewBox", "0 0 " + viewSize + " " + viewSize);
+        svg.setAttribute("width", "132");
+        svg.setAttribute("height", "132");
         svg.setAttribute("role", "img");
         svg.setAttribute("aria-label", "QR code for " + url);
         const bg = document.createElementNS(ns, "rect");
@@ -673,10 +680,11 @@
         el("store-heading").textContent = state.name;
         el("store-address").textContent = state.address;
         el("store-phone").textContent = state.phone;
-        el("store-phone-link").href = "tel:" + state.phone.replace(/\s+/g, "");
+        const telHref = "tel:" + state.phone.replace(/\s+/g, "");
+        el("store-phone-link").href = telHref;
+        const action = whatsappActionForPhone(state.phone, state.name);
         const waBtn = el("hero-whatsapp-btn");
         if (waBtn) {
-          const action = whatsappActionForPhone(state.phone, state.name);
           waBtn.href = action.href;
           waBtn.textContent = action.label;
           if (action.external) {
@@ -687,6 +695,20 @@
             waBtn.removeAttribute("rel");
           }
         }
+        const mobileWa = el("mobile-whatsapp-btn");
+        if (mobileWa) {
+          mobileWa.href = action.href;
+          mobileWa.textContent = action.external ? "WhatsApp Parchi" : "Order on Call";
+          if (action.external) {
+            mobileWa.target = "_blank";
+            mobileWa.rel = "noopener";
+          } else {
+            mobileWa.removeAttribute("target");
+            mobileWa.removeAttribute("rel");
+          }
+        }
+        const mobileCall = el("mobile-call-btn");
+        if (mobileCall) mobileCall.href = telHref;
         el("store-hours").textContent = state.hours;
         el("dl-firm").textContent = state.name;
         el("dl-number").textContent = state.dl;
