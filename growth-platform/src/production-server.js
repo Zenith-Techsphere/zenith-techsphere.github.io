@@ -49,6 +49,7 @@ const files = new Map([
   ['/crm', ['crm.html', true]], ['/crm/', ['crm.html', true]], ['/crm.js', ['crm.js', true]], ['/crm.css', ['crm.css', true]],
   ['/campaigns', ['campaigns.html', true]], ['/campaigns/', ['campaigns.html', true]], ['/campaigns.js', ['campaigns.js', true]], ['/campaigns.css', ['campaigns.css', true]],
   ['/ops', ['ops.html', true]], ['/ops/', ['ops.html', true]], ['/ops.js', ['ops.js', true]], ['/ops.css', ['ops.css', true]],
+  ['/favicon.svg', ['favicon.svg', false]], ['/favicon.ico', ['favicon-32x32.png', false]], ['/favicon-32x32.png', ['favicon-32x32.png', false]],
   ['/auth-client.js', ['auth-client.js', false]], ['/login', ['login.html', false]], ['/login/', ['login.html', false]], ['/login.js', ['login.js', false]], ['/login.css', ['login.css', false]],
   ['/solutions/whatsapp-crm-workflow', ['offer.html', false]], ['/solutions/whatsapp-crm-workflow/', ['offer.html', false]],
   ['/growth/offer.js', ['offer.js', false]], ['/growth/offer.css', ['offer.css', false]], ['/growth/growth-config.js', ['growth-config.js', false]], ['/privacy', ['privacy.html', false]], ['/privacy/', ['privacy.html', false]],
@@ -84,7 +85,15 @@ function sendJson(response, config, statusCode, value, headers = {}) {
 
 function sendFile(response, config, filename) {
   const extension = extname(filename);
-  const contentType = extension === '.js' ? 'text/javascript; charset=utf-8' : extension === '.css' ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8';
+  const contentTypes = {
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.svg': 'image/svg+xml; charset=utf-8',
+    '.png': 'image/png',
+    '.ico': 'image/x-icon',
+    '.html': 'text/html; charset=utf-8',
+  };
+  const contentType = contentTypes[extension] ?? 'application/octet-stream';
   writeSecurityHeaders(response, config);
   response.writeHead(200, { 'Content-Type': contentType });
   response.end(readFileSync(join(PUBLIC_DIRECTORY, filename)));
@@ -282,9 +291,11 @@ export function createGrowthServer({ database, config }) {
       if (request.method === 'GET' && files.has(url.pathname)) {
         const [filename, privateFile] = files.get(url.pathname);
         const privateSurfaceFile = ['login.html', 'login.js', 'login.css', 'auth-client.js'].includes(filename);
+        const sharedAsset = ['favicon.svg', 'favicon-32x32.png'].includes(filename);
         if (privateFile && !hostAllowed(request, config.privateOrigin, config.production)) throw new AuthorizationError('private surface host is required');
         if (privateSurfaceFile && !hostAllowed(request, config.privateOrigin, config.production)) throw new AuthorizationError('private surface host is required');
-        if (!privateFile && !privateSurfaceFile
+        if (sharedAsset && !hostAllowed(request, config.privateOrigin, config.production) && !hostAllowed(request, config.publicOrigin, config.production)) throw new AuthorizationError('platform host is required');
+        if (!privateFile && !privateSurfaceFile && !sharedAsset
           && !hostAllowed(request, config.publicOrigin, config.production)) throw new AuthorizationError('public surface host is required');
         if (privateFile && !sessionFor(request, database, config)) {
           response.writeHead(303, { Location: `/login?next=${encodeURIComponent(url.pathname)}` });

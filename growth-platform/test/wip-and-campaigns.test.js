@@ -347,6 +347,13 @@ describe('Customizable WIP limit & parallel organic campaigns', () => {
     })).payload);
     assert.ok(opsAfterLead.dailyFocus.some((item) => item.kind === 'lead_followup' && item.title.includes('Virat Kumar Pandey')));
     assert.ok(opsAfterLead.activities.some((item) => item.source === 'crm_lead' && item.summary.includes('Virat Kumar Pandey')));
+
+    const favSvg = await dispatch(server, { url: '/favicon.svg' });
+    assert.equal(favSvg.statusCode, 200);
+    assert.match(favSvg.headers['content-type'], /image\/svg\+xml/);
+    const favPng = await dispatch(server, { url: '/favicon-32x32.png' });
+    assert.equal(favPng.statusCode, 200);
+    assert.match(favPng.headers['content-type'], /image\/png/);
     database.close();
   });
 });

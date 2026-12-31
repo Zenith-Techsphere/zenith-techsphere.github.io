@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Company Ops · Zenith Growth Platform</title>
   <meta name="description" content="Unified authenticated operations hub for Zenith Techsphere experiments, cash ledger, and store compliance.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/ops.css">
   <script src="/auth-client.js" defer></script>
@@ -15,18 +17,18 @@
 
   <header class="topbar">
     <div class="brand" aria-label="Zenith Techsphere Control">
-      <span class="brand-mark" aria-hidden="true">Z</span>
+      <span class="brand-mark" aria-hidden="true"><svg class="brand-logo" viewBox="0 0 300 250" width="22" height="19" fill="currentColor"><path d="M64.3,132.1l78.8,136.5c1.2,2.2-0.3,5-2.9,5H83.6c-3.2,0-6.1-1.7-7.8-4.5L9.4,154c-1.6-2.7-1.6-6.2,0-8.9L26.8,115h0.1l21.5-37.2h-0.1l15.9-27.5c13.1-22.6,45.5-24,59.8-2.2c0.3,0.5,0.6,0.9,0.9,1.4l85.5,148c0.1,0.1,0.2,0.2,0.2,0.3c10.2,17.4,35.3,17.1,45.4-0.3l7.7-13.3c-11.6-0.6-22.1-6.9-27.9-17.1L157,30.5c-1.2-2.2,0.3-5,2.9-5h56.5c3.2,0,6.1,1.7,7.8,4.5l66.4,115c1.6,2.7,1.6,6.2,0,8.9l-7.7,13.3L243.8,235l-8.4,14.5c-13.1,22.6-45.7,23.6-59.5,1.4c-0.2-0.4-0.6-0.9-0.8-1.3l-85.5-148c-0.1-0.1-0.2-0.2-0.2-0.3c-10.2-17.3-35.3-17-45.3,0.3L36.3,115C48,115.6,58.5,122,64.3,132.1z" transform="translate(0, -25)"/></svg></span>
       <div>
         <strong>Zenith Ops</strong>
         <span>Single-place company control</span>
       </div>
     </div>
     <nav class="topbar-actions" aria-label="Platform sections">
-      <a class="topbar-link" aria-current="page" href="/ops/">Ops</a>
-      <a class="topbar-link" href="/crm/">Leads</a>
-      <a class="topbar-link" href="/campaigns/">Campaigns</a>
-      <a class="topbar-link" href="/budget/">Budget</a>
-      <button class="topbar-link topbar-btn" data-logout type="button">Sign out</button>
+      <a class="topbar-link" aria-current="page" href="/ops/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Ops</a>
+      <a class="topbar-link" href="/crm/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Leads</a>
+      <a class="topbar-link" href="/campaigns/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Campaigns</a>
+      <a class="topbar-link" href="/budget/"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Budget</a>
+      <button class="topbar-link topbar-btn" data-logout type="button"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>Sign out</button>
     </nav>
   </header>
 
@@ -47,22 +49,22 @@
 
     <section class="metric-grid ops-kpis" aria-label="Company KPIs">
       <article class="metric-card metric-card-primary">
-        <span class="metric-label">Realized Net Profit</span>
+        <span class="metric-label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Realized Net Profit</span>
         <strong id="kpi-net-profit" class="metric-value">₹0.00</strong>
         <span id="kpi-milestone-note" class="metric-note">Goal: ₹1,000.00 cash settled</span>
       </article>
       <article class="metric-card">
-        <span id="kpi-active-label" class="metric-label">Active Bets (WIP ≤ 2)</span>
+        <span id="kpi-active-label" class="metric-label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Active Bets (WIP ≤ 2)</span>
         <strong id="kpi-active-bets" class="metric-value">—</strong>
         <span class="metric-note">Customizable concurrency limit below</span>
       </article>
       <article class="metric-card">
-        <span class="metric-label">Blocked Store / Admin Gates</span>
+        <span class="metric-label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Blocked Store / Admin Gates</span>
         <strong id="kpi-blocked-gates" class="metric-value">—</strong>
         <span id="kpi-open-gates-note" class="metric-note">Open items across Apple, Play, UPI</span>
       </article>
       <article class="metric-card">
-        <span class="metric-label">Open CRM Leads</span>
+        <span class="metric-label"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Open CRM Leads</span>
         <strong id="kpi-open-leads" class="metric-value">—</strong>
         <span class="metric-note"><a href="/crm/">View in Lead CRM →</a></span>
       </article>
@@ -83,10 +85,10 @@
           <article id="handover-card" class="ops-handover-card" hidden aria-labelledby="handover-card-title">
             <div class="ops-handover-card-head">
               <div>
-                <span class="ops-pill">Pinned Handover</span>
+                <span class="ops-pill"><svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned Handover</span>
                 <h3 id="handover-card-title" class="ops-subheading">Next Session Priorities</h3>
               </div>
-              <button id="handover-edit-btn" type="button" class="ops-btn-secondary">Edit</button>
+              <button id="handover-edit-btn" type="button" class="ops-btn-secondary ops-btn-icon"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>Edit</button>
             </div>
             <div id="handover-display" class="ops-handover-body"></div>
             <p id="handover-display-meta" class="ops-meta"></p>
@@ -99,7 +101,7 @@
               <span id="handover-meta" class="ops-meta">Not saved yet</span>
               <div class="ops-handover-actions">
                 <button id="handover-cancel-btn" type="button" class="ops-btn-secondary" hidden>Cancel</button>
-                <button id="handover-save-btn" type="submit">Save handover</button>
+                <button id="handover-save-btn" type="submit" class="ops-btn-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Save handover</button>
               </div>
             </div>
           </form>

@@ -66,16 +66,21 @@ input {
 .brand-mark {
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 9px;
+  border: 1px solid rgba(200, 169, 110, 0.38);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--gold);
   display: grid;
   place-items: center;
-  font-family: Georgia, serif;
-  font-size: 1.2rem;
+  flex-shrink: 0;
 }
 
-.brand strong,
-.brand span {
+.brand-logo {
+  display: block;
+}
+
+.brand div > strong,
+.brand div > span {
   display: block;
 }
 
@@ -101,14 +106,23 @@ input {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
 }
 
 .topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: white;
   font-size: 0.82rem;
   font-weight: 700;
   text-underline-offset: 4px;
+}
+
+.ui-icon {
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
 }
 
 .environment span {

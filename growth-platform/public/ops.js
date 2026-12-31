@@ -63,6 +63,11 @@ const ACTIVITY_SOURCE_LABELS = {
   crm_lead: 'CRM Lead',
 };
 
+const BROWSER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const DISPLAY_LOCALE = (BROWSER_TIMEZONE === 'Asia/Kolkata' || BROWSER_TIMEZONE === 'Asia/Calcutta')
+  ? 'en-IN'
+  : undefined;
+
 function localDateString(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
@@ -75,9 +80,12 @@ function formatLocalDateTime(value) {
   if (!value) return '';
   const dt = new Date(value);
   if (Number.isNaN(dt.getTime())) return String(value);
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+  return new Intl.DateTimeFormat(DISPLAY_LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
     timeZoneName: 'short',
   }).format(dt);
 }
@@ -86,8 +94,9 @@ function formatLocalTime(value) {
   if (!value) return '';
   const dt = new Date(value);
   if (Number.isNaN(dt.getTime())) return '';
-  return new Intl.DateTimeFormat(undefined, {
-    timeStyle: 'short',
+  return new Intl.DateTimeFormat(DISPLAY_LOCALE, {
+    hour: 'numeric',
+    minute: '2-digit',
     timeZoneName: 'short',
   }).format(dt);
 }

@@ -37,6 +37,11 @@ function formatMoney(minor, currency = 'INR') {
     .format(minor / 100);
 }
 
+const BROWSER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const DISPLAY_LOCALE = (BROWSER_TIMEZONE === 'Asia/Kolkata' || BROWSER_TIMEZONE === 'Asia/Calcutta')
+  ? 'en-IN'
+  : undefined;
+
 function localDateString(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
@@ -47,9 +52,9 @@ function localDateString(date = new Date()) {
 
 function formatDate(value, includeTime = false) {
   if (!value) return '—';
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium', ...(includeTime ? { timeStyle: 'short', timeZoneName: 'short' } : {}),
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(DISPLAY_LOCALE, includeTime
+    ? { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }
+    : { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value));
 }
 
 function labelize(value) {

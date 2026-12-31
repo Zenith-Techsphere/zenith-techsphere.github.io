@@ -46,6 +46,11 @@ function labelize(value) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+const BROWSER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const DISPLAY_LOCALE = (BROWSER_TIMEZONE === 'Asia/Kolkata' || BROWSER_TIMEZONE === 'Asia/Calcutta')
+  ? 'en-IN'
+  : undefined;
+
 function localDateString(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
@@ -56,8 +61,8 @@ function localDateString(date = new Date()) {
 
 function formatTime(value) {
   if (!value) return '—';
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short',
+  return new Intl.DateTimeFormat(DISPLAY_LOCALE, {
+    day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
   }).format(new Date(value));
 }
 
