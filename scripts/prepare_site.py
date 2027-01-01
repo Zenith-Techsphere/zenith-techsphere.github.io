@@ -28,6 +28,8 @@ ROOT_FILES = (
     "homoeonote/03-Consultation.png",
     "homoeonote/04-Prescription.png",
     "homoeonote/privacy/index.html",
+    "homoeonote/ccrh-case-taking-guide/index.html",
+    "homoeonote/migrate-paper-registers-csv/index.html",
     "pharma/index.html",
     "pharma/pharma.css",
     "pharma/qrcodegen.js",
