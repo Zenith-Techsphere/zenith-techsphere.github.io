@@ -24,9 +24,11 @@
 
 <h2>Device authentication and permissions</h2>
 <p>Android checks the device credential or enrolled strong biometric and controls access to the encryption key. HomoeoNote receives the authentication result. Biometric templates and the device credential stay with Android. Notifications, if enabled, provide generic clinic reminders without patient names or notes. The app reads files chosen by the practitioner using Android's system file picker.</p>
+<p>Optional voice dictation opens the device's speech provider, which handles the audio under its own policies and may process it online. HomoeoNote requests offline recognition and receives the resulting text. The speech provider determines how recognition runs.</p>
 
 <h2>Exports, backups and sharing</h2>
 <p>The app operates offline and has no developer-operated record server, analytics SDK, advertising SDK, or cloud AI integration. Zenith Techsphere does not receive patient records through the app. A practitioner can explicitly create an encrypted backup, export a readable document or prescription, print it, or share it using Android. Any selected app, storage service, print service, computer or recipient handles that copy under its own policies and the practitioner's instructions.</p>
+<p>Android allows practitioners to take screenshots. Android stores those copies outside the encrypted HomoeoNote workspace.</p>
 
 <h2>Retention and deletion</h2>
 <p>Records remain on the device while the workspace is retained. Archiving keeps a patient's history. Removing the app or clearing its storage removes the local workspace, and independently exported copies and backups remain in their chosen locations. The practitioner is responsible for clinic retention requirements and for managing exported copies. If the device or encryption key is lost, restoration requires a compatible backup and its passphrase.</p>
