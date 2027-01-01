@@ -1,0 +1,66 @@
+/* Scoped styles for /homoeonote/ on top of /styles.css and /axiom/axiom.css */
+
+.homoeo-feature-frame {
+  margin-top: 2.25rem;
+  border: 1px solid var(--border);
+  background: var(--white);
+  padding: 0.75rem;
+}
+
+.homoeo-feature-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+.homoeo-screens-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+.homoeo-screen-card {
+  border: 1px solid var(--border);
+  background: var(--white);
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.homoeo-screen-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.homoeo-screen-card figcaption {
+  padding: 0.75rem 0.25rem 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--text-mid);
+}
+
+.homoeo-screen-card figcaption strong {
+  display: block;
+  color: var(--navy);
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+@media (max-width: 960px) {
+  .homoeo-screens-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .homoeo-screens-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
