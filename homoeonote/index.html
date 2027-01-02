@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HomoeoNote — Offline Homoeopathy Clinic Notes, Kent Repertory &amp; Rx | Zenith Techsphere</title>
-<meta name="description" content="HomoeoNote (homoeo notes &amp; clinic records): AES-256 encrypted, offline-first Android workspace for BHMS doctors. CCRH case taking, 75-rubric Kent repertory, 70 Boericke keynotes, 428 remedies × 21 potencies, CSV import &amp; A4 PDF prescriptions.">
+<meta name="description" content="HomoeoNote (homoeo notes &amp; clinic records): AES-256 encrypted, offline-first Android workspace for BHMS doctors. CCRH case taking, 95-rubric Kent repertory (23 chapters), 78 Boericke profiles, 428 remedies × 21 potencies, prescription templates, CSV import &amp; A4 PDFs.">
 <meta name="theme-color" content="#0D1F35">
 <link rel="canonical" href="https://zenith-techsphere.com/homoeonote/">
 <meta property="og:type" content="website">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "HomoeoNote",
-  "softwareVersion": "1.4.0",
+  "softwareVersion": "1.4.1",
   "applicationCategory": "HealthApplication",
   "operatingSystem": "Android 11+",
   "url": "https://zenith-techsphere.com/homoeonote/",
@@ -83,7 +83,7 @@
         </ol>
       </nav>
 
-      <div class="eyebrow">HomoeoNote · v1.4.0 on Google Play</div>
+      <div class="eyebrow">HomoeoNote · v1.4.1 on Google Play</div>
       <h1 id="homoeo-title">Offline clinic records built for <em>independent homoeopaths</em></h1>
       <p class="hero-body">Document initial and follow-up cases without clinic Wi-Fi, cloud accounts, or ads. Your patient timelines, 428-remedy prescriptions, and fee receipts stay encrypted on your Android device under your own control.</p>
 
@@ -99,7 +99,7 @@
         <a href="#workflow" class="btn-secondary">See Clinic Workflow</a>
       </div>
 
-      <p class="axiom-lede-note">Core patient registration, CCRH-style consultations with optional voice dictation, bulk CSV &amp; dated past-record import, 75-rubric Kent repertory, 70 Boericke keynotes, 428-remedy autocomplete, and A4 PDF prescriptions are <strong>free without ads or patient limits</strong>. Optional Clinic Pro tools (fee ledger with UPI QR receipts, practice insights &amp; fee CSV export, follow-up recall, document vault sharing, and dispensary reorder) include a 30-day offline trial right inside the app.</p>
+      <p class="axiom-lede-note">Core patient registration, CCRH-style consultations with optional voice dictation, bulk CSV &amp; dated past-record import, 95-rubric Kent repertory across 23 chapters (offline SQLite search), 78 Boericke remedy profiles, reusable prescription instruction templates, 428-remedy autocomplete, and A4 PDF prescriptions are <strong>free without ads or patient limits</strong>. Optional Clinic Pro tools (fee ledger with UPI QR receipts, practice insights &amp; fee CSV export, follow-up recall, document vault sharing, and dispensary reorder) include a 30-day offline trial right inside the app.</p>
 
       <figure class="homoeo-feature-frame">
         <img class="homoeo-feature-img" src="/homoeonote/feature-graphic.png" width="1024" height="500" fetchpriority="high" alt="HomoeoNote banner highlighting offline homoeopathy case taking, encrypted Android records, and PDF prescriptions">
@@ -110,12 +110,36 @@
 
   <section class="axiom-toc-band" aria-label="Page sections">
     <div class="container axiom-toc">
+      <a href="#whats-new">What's new in 1.4.1</a>
       <a href="#workflow">Daily workflow</a>
       <a href="#screens">App screens</a>
       <a href="#clinic-pro-tools">Clinic Pro tools</a>
       <a href="#privacy-design">Zero-internet privacy</a>
       <a href="#clinic-pro">Free vs. Clinic Pro</a>
       <a href="#faq">FAQ</a>
+    </div>
+  </section>
+
+  <section class="axiom-section" id="whats-new">
+    <div class="container">
+      <div class="eyebrow">Latest release · v1.4.1</div>
+      <h2 class="section-title">Faster offline repertorization, expanded Boericke reference &amp; saved advice templates</h2>
+      <p class="section-body">Every addition in HomoeoNote 1.4.1 runs locally inside a read-only offline reference pack—keeping clinical lookup fast while your patient timeline stays separately encrypted in your Vault.</p>
+
+      <div class="axiom-detail-grid">
+        <article class="axiom-detail-card">
+          <h3>95 Kent Rubrics · 23 Chapters</h3>
+          <p>Added Mouth, Teeth, Larynx &amp; Voice, and Dreams rubrics with traceable source pages from Kent's historical repertory. Search offline via SQLite FTS4 with US/UK synonym expansion, typo tolerance, 698 remedy aliases (e.g., <code>Puls.</code>), hierarchical chapter browsing, eliminative filters, and saved timeline repertorizations.</p>
+        </article>
+        <article class="axiom-detail-card">
+          <h3>78 Boericke Remedy Profiles</h3>
+          <p>Expanded quick-reference Materia Medica with 8 new profiles (<em>Berberis vulgaris</em>, <em>Bismuthum</em>, <em>Cactus grandiflorus</em>, <em>Coccus cacti</em>, <em>Equisetum hyemale</em>, <em>Robinia pseudacacia</em>, <em>Sarsaparilla</em>, and <em>Tabacum</em>). Historical comparisons open matching local profiles directly.</p>
+        </article>
+        <article class="axiom-detail-card">
+          <h3>Prescription Instruction Templates</h3>
+          <p>Save reusable patient advice under <strong>More → Prescription instruction templates</strong> and tap <strong>Insert saved instructions</strong> to preview and append editable text. Templates travel with encrypted backups while issued prescriptions keep their original snapshot intact.</p>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -139,7 +163,7 @@
         <li class="axiom-flow-step">
           <span class="axiom-flow-num" aria-hidden="true">03</span>
           <h3>Repertory &amp; Materia Medica</h3>
-          <p>Browse 75 Kent-inspired historical rubrics across 19 chapters, match multi-symptom cases, and check 70 Boericke-based keynotes alongside 428 remedies × 21 potencies for A4 PDFs.</p>
+          <p>Search 95 Kent-inspired historical rubrics across 23 chapters offline (with synonym, alias &amp; typo matching), save repertorizations to the patient timeline, and check 78 Boericke profiles alongside 428 remedies × 21 potencies for A4 PDFs.</p>
         </li>
         <li class="axiom-flow-step">
           <span class="axiom-flow-num" aria-hidden="true">04</span>
@@ -244,7 +268,7 @@
       <div class="axiom-detail-grid axiom-detail-grid-2">
         <article class="axiom-detail-card">
           <h3>HomoeoNote Free — ₹0 forever</h3>
-          <p class="axiom-detail-card-copy">Unlimited patients, CCRH-style consultations, optional dictation, bulk CSV &amp; past-record migration, 75-rubric Kent repertory, 70 Boericke keynotes, 428 remedies and 21 potencies, A4 PDF exports, WhatsApp messages, and encrypted backups.</p>
+          <p class="axiom-detail-card-copy">Unlimited patients, CCRH-style consultations, optional dictation, bulk CSV &amp; past-record migration, 95-rubric Kent repertory (23 chapters) with offline SQLite search &amp; saved repertorizations, 78 Boericke profiles, prescription instruction templates, 428 remedies and 21 potencies, A4 PDF exports, WhatsApp messages, and encrypted backups.</p>
           <a href="https://play.google.com/store/apps/details?id=com.zenithtechsphere.homoeonote&amp;utm_source=zenith_site&amp;utm_medium=pricing_free&amp;utm_campaign=homoeonote" target="_blank" rel="noopener" class="btn-secondary">Download on Google Play</a>
         </article>
         <article class="axiom-detail-card axiom-detail-card-featured">
@@ -268,7 +292,7 @@
         </details>
         <details>
           <summary>What repertory and Materia Medica reference is included?</summary>
-          <p>HomoeoNote includes a selected, offline set of 75 Kent-inspired historical rubrics across 19 chapters and 70 keynotes based on Boericke, with multi-symptom matching and prescription carry-over.</p>
+          <p>HomoeoNote v1.4.1 bundles a read-only offline SQLite pack with 95 selected Kent-inspired historical rubrics across 23 chapters (including Mouth, Teeth, Larynx &amp; Voice, and Dreams with source page references), 698 classical remedy aliases, synonym/typo-tolerant search, cross-references, and 78 Boericke-based remedy profiles with clickable comparisons. Saved repertorizations store only deterministic rubric keys inside your encrypted Vault.</p>
         </details>
         <details>
           <summary>Is a login or internet connection required to open the app?</summary>
@@ -342,7 +366,7 @@
         <a href="/refund/">Refund Policy</a>
       </div>
     </div>
-    <p class="footer-meta copyright">© 2026 Zenith Techsphere Pvt. Ltd.<br>All rights reserved.</p>
+    <p class="footer-meta copyright">© 2027 Zenith Techsphere Pvt. Ltd.<br>All rights reserved.</p>
   </div>
 </footer>
 </body>
