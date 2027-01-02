@@ -14,9 +14,15 @@
   </url>
   <url>
     <loc>https://zenith-techsphere.com/axiom/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://zenith-techsphere.com/axiom/pls-sem-r-replication-guide/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://zenith-techsphere.com/homoeonote/</loc>
@@ -32,6 +38,18 @@
   </url>
   <url>
     <loc>https://zenith-techsphere.com/homoeonote/migrate-paper-registers-csv/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://zenith-techsphere.com/homoeonote/offline-kent-repertory-guide/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://zenith-techsphere.com/homoeonote/boericke-materia-medica-reference/</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

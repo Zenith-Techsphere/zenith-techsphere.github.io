@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline PLS-SEM &amp; R Replication Guide (cSEM / lavaan) | Axiom Research</title>
+<meta name="description" content="How PhD scholars run offline PLS-SEM on macOS and Windows without cloud uploads, verify against open-source benchmarks, and export executable R (cSEM &amp; lavaan) replication scripts with Axiom Research.">
+<meta name="theme-color" content="#0D1F35">
+<link rel="canonical" href="https://zenith-techsphere.com/axiom/pls-sem-r-replication-guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Zenith Techsphere">
+<meta property="og:title" content="Offline PLS-SEM &amp; R Replication Guide (cSEM / lavaan)">
+<meta property="og:description" content="Keep unpublished survey datasets off third-party clouds and give journal reviewers an executable cSEM/lavaan R script plus SHA-manifested reproducibility archive.">
+<meta property="og:url" content="https://zenith-techsphere.com/axiom/pls-sem-r-replication-guide/">
+<meta property="og:image" content="https://zenith-techsphere.com/axiom/axiom-canvas.png">
+<link rel="icon" type="image/svg+xml" href="/logo/zenith-symbol.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=4">
+<link rel="stylesheet" href="/axiom/axiom.css?v=3">
+<script src="/scripts/copy-code.js" defer></script>
+</head>
+<body class="axiom-page">
+<a href="#main" class="skip-link">Skip to content</a>
+
+<nav aria-label="Primary">
+  <a href="/" class="nav-logo" aria-label="Zenith Techsphere home"><img src="/logo/zenith-symbol.svg" alt="" aria-hidden="true">Zenith<span>.</span>Techsphere</a>
+  <div class="nav-links">
+    <a href="/#products">Products</a>
+    <a href="/axiom/">Axiom Research</a>
+    <a href="/prune/">Prune</a>
+    <a href="/homoeonote/">HomoeoNote</a>
+    <a href="/axiom/#download" class="nav-cta">Download</a>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="axiom-hero" aria-labelledby="r-guide-title">
+    <div class="container axiom-hero-inner">
+      <nav class="axiom-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Zenith Techsphere</a></li>
+          <li><a href="/axiom/">Axiom Research</a></li>
+          <li aria-current="page">Offline PLS-SEM &amp; R Replication</li>
+        </ol>
+      </nav>
+
+      <div class="eyebrow">Methods &amp; Reproducibility · Axiom Research v0.4.1</div>
+      <h1 id="r-guide-title">Running <em>offline PLS-SEM</em> that reviewers can replicate in R</h1>
+      <p class="hero-body">University ethics boards often restrict uploading unpublished survey responses to cloud tools, and reviewers increasingly ask for reproducible code instead of static tables. Here is a practical desktop workflow that pairs visual PLS-SEM modeling with executable <code>cSEM</code> and <code>lavaan</code> R output.</p>
+    </div>
+  </section>
+
+  <section class="axiom-section axiom-section-alt">
+    <div class="container">
+      <div class="eyebrow">Three common bottlenecks</div>
+      <h2 class="section-title">Why thesis and journal submissions benefit from local-first + R export</h2>
+
+      <div class="axiom-detail-grid">
+        <article class="axiom-detail-card">
+          <h3>1. Ethics &amp; Cloud Limits</h3>
+          <p>Import local CSV, Excel, or SPSS survey files directly inside Axiom Research on macOS (Apple Silicon, notarized <code>.dmg</code>) or Windows (x86-64 <code>.exe</code>). Raw datasets remain on your machine.</p>
+        </article>
+        <article class="axiom-detail-card">
+          <h3>2. Independent Verification</h3>
+          <p>Axiom's automated <code>v0.4.1</code> parity suite checks 15 PLS-SEM metrics against <code>plspm-python 0.5.7</code> (max delta <code>0.021961</code>) and 35 core estimator metrics against <code>statsmodels</code>, <code>NumPy</code>, <code>scikit-learn</code>, and <code>semopy</code>.</p>
+        </article>
+        <article class="axiom-detail-card">
+          <h3>3. Reviewer-Ready Archives</h3>
+          <p>Export HTML, DOCX, XLSX, PDF, SVG/PNG diagrams, an executable <code>.R</code> script for <code>cSEM</code>/<code>lavaan</code>, and a SHA-manifested reproducibility <code>.zip</code> in one click.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="axiom-section">
+    <div class="container" style="max-width: 820px;">
+      <div class="eyebrow">Reproducible output</div>
+      <h2 class="section-title">Sample exported <code>cSEM</code> &amp; <code>lavaan</code> script</h2>
+      <p class="section-body">On the built-in <strong>Customer Experience &amp; Loyalty</strong> project (<code>R²</code>: Satisfaction <code>0.583</code>, Loyalty <code>0.350</code>; <code>Q²predict</code>: <code>0.573</code>, <code>0.341</code>), Axiom exports the self-contained R script below so supervisors or co-authors can rerun the model independently:</p>
+
+      <div class="copyable" style="margin-top: 1.5rem;">
+        <span class="copy">
+          <button type="button" class="copy-button" command="--copy" commandfor="guide-r-sample" aria-label="Copy R replication script">
+            <span class="copy-label-default">Copy</span>
+            <span class="copy-label-copied">Copied</span>
+          </button>
+          <span class="tip" role="status"></span>
+        </span>
+        <pre class="axiom-code" id="guide-r-sample" tabindex="0"><code># Axiom Research - Reproducible R Script
+# Project: Customer experience and loyalty
+library(cSEM)
+library(lavaan)
+
+model_syntax &lt;- '
+# Measurement Model
+Trust =~ tr_1 + tr_2 + tr_3
+ServiceQuality =~ sq_1 + sq_2 + sq_3
+Satisfaction =~ sat_1 + sat_2 + sat_3
+Loyalty =~ loy_1 + loy_2 + loy_3
+
+# Structural Model
+Satisfaction ~ Trust + ServiceQuality
+Loyalty ~ Satisfaction
+'
+
+data &lt;- read.csv("data.csv")
+csem_res &lt;- csem(.data = data, .model = model_syntax, .resample_method = "bootstrap", .R = 500)
+summary(csem_res)
+assess(csem_res)
+
+lavaan_res &lt;- sem(model = model_syntax, data = data, std.lv = TRUE)
+summary(lavaan_res, fit.measures = TRUE, standardized = TRUE)</code></pre>
+      </div>
+
+      <div class="axiom-callout" style="margin-top: 2rem;">
+        <h3>Evaluating Axiom for a thesis or paper?</h3>
+        <p>Download the free 30-day evaluation directly on <a href="/axiom/#download">Axiom Research</a> (no sign-up needed). Academic researchers comparing output against SmartPLS, AMOS, or R can email <a href="mailto:info@zenith-techsphere.com?subject=Axiom%20Founding%20Researcher%20Evaluation">info@zenith-techsphere.com</a> to request an async Founding Researcher key.</p>
+      </div>
+
+      <div class="hero-actions" style="margin-top: 2rem;">
+        <a href="/axiom/#download" class="btn-primary">Download Axiom Research</a>
+        <a href="/axiom/#preview" class="btn-secondary">Preview Output &amp; Metrics</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Zenith<span>.</span>Techsphere</div>
+      <p class="footer-meta">Zenith Techsphere Private Limited<br>Hyderabad, Telangana, India<br>info@zenith-techsphere.com</p>
+    </div>
+    <div>
+      <div class="footer-heading">Axiom Research</div>
+      <div class="footer-links">
+        <a href="/axiom/">Product Overview</a>
+        <a href="/axiom/pls-sem-r-replication-guide/">R Replication Guide</a>
+        <a href="/axiom/#validation">Validation Suite</a>
+        <a href="/axiom/#licensing">Licensing</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">Legal</div>
+      <div class="footer-links">
+        <a href="/privacy/">Privacy Policy</a>
+        <a href="/terms/">Terms of Service</a>
+        <a href="/refund/">Refund Policy</a>
+      </div>
+    </div>
+    <p class="footer-meta copyright">© 2027 Zenith Techsphere Pvt. Ltd.<br>All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>

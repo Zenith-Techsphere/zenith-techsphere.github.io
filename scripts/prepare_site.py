@@ -30,6 +30,8 @@ ROOT_FILES = (
     "homoeonote/privacy/index.html",
     "homoeonote/ccrh-case-taking-guide/index.html",
     "homoeonote/migrate-paper-registers-csv/index.html",
+    "homoeonote/offline-kent-repertory-guide/index.html",
+    "homoeonote/boericke-materia-medica-reference/index.html",
     "pharma/index.html",
     "pharma/pharma.css",
     "pharma/qrcodegen.js",
@@ -49,6 +51,7 @@ AXIOM_FILES = (
     "axiom-results.png",
 )
 AXIOM_DOWNLOADS = Path("downloads")
+AXIOM_GUIDE_DIRS = ("pls-sem-r-replication-guide",)
 AXIOM_DOWNLOAD_FILES = ("axiom-research.exe", "axiom-research.dmg")
 AXIOM_RESEARCH_BINARIES = {
     "axiom-research.exe": (
@@ -178,7 +181,7 @@ def main() -> None:
 
         axiom = require_directory(root, Path("axiom"))
         axiom_entries = {entry.name for entry in axiom.iterdir()}
-        expected_axiom_entries = {*AXIOM_FILES, AXIOM_DOWNLOADS.name}
+        expected_axiom_entries = {*AXIOM_FILES, AXIOM_DOWNLOADS.name, *AXIOM_GUIDE_DIRS}
         if axiom_entries != expected_axiom_entries:
             raise RuntimeError(
                 "axiom/ must contain only "
@@ -186,6 +189,8 @@ def main() -> None:
             )
         for name in AXIOM_FILES:
             copy_file(root, stage, Path("axiom") / name)
+        for guide_dir in AXIOM_GUIDE_DIRS:
+            copy_file(root, stage, Path("axiom") / guide_dir / "index.html")
 
         downloads = require_directory(root, Path("axiom") / AXIOM_DOWNLOADS)
         download_entries = {entry.name for entry in downloads.iterdir()}
